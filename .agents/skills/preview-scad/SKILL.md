@@ -15,15 +15,16 @@ Renders an OpenSCAD 3D model (`.scad`) into high-resolution PNG preview images f
    - Determine target `.scad` file path and required preview type (Single view, MultiView, or Highlight/Debug).
 
 2. **Execute Multi-View Render Command (`run_command`)**:
-   - Execute shared render script via PowerShell:
+   - Execute the cross-platform Python runner via `uv`:
      - **Single Preview**:
-       `powershell -ExecutionPolicy Bypass -File ai/shared/scripts/render-scad.ps1 -InputFile <path_to_model.scad>`
+       `uv run python ai/shared/scripts/scad_cli.py render <path_to_model.scad>`
      - **Multi-View Preview (Iso, Side, Top, Bottom, Print Bed)**:
-       `powershell -ExecutionPolicy Bypass -File ai/shared/scripts/render-scad.ps1 -InputFile <path_to_model.scad> -MultiView`
+       `uv run python ai/shared/scripts/scad_cli.py render <path_to_model.scad> --multiview`
      - **Multi-View with Historical Archiving (e.g. Iteration 1, 2, ...)**:
-       `powershell -ExecutionPolicy Bypass -File ai/shared/scripts/render-scad.ps1 -InputFile <path_to_model.scad> -MultiView -Iteration <N>`
+       `uv run python ai/shared/scripts/scad_cli.py render <path_to_model.scad> --multiview --iteration <N>`
      - **Highlight / Debug Preview (Requires `<name>.highlight.scad`)**:
-       `powershell -ExecutionPolicy Bypass -File ai/shared/scripts/render-scad.ps1 -InputFile <path_to_model.scad> -Highlight -MultiView`
+       `uv run python ai/shared/scripts/scad_cli.py render <path_to_model.scad> --highlight --multiview`
+   - *(Windows PowerShell shim `ai/shared/scripts/render-scad.ps1` delegates to `scad_cli.py`.)*
 
 3. **Inspect Generated Previews (`view_file`)**:
    - Open generated PNG images using `view_file` for visual verification:

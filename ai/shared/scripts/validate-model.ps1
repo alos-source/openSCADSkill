@@ -1,28 +1,15 @@
 param(
     [Parameter(Mandatory = $true)]
-    [string]$InputFile
+    [string]$InputFile,
+
+    [string]$Part
 )
 
 $ErrorActionPreference = "Stop"
 
-if (-not (Test-Path -LiteralPath $InputFile)) {
-    throw "Input file not found: $InputFile"
-}
+$cliArgs = @("validate", $InputFile)
+if ($Part) { $cliArgs += @("--part", $Part) }
 
-$dir = Split-Path -Parent $InputFile
-$baseName = [System.IO.Path]::GetFileNameWithoutExtension($InputFile)
-$outputPath = Join-Path $dir ("{0}_validation.txt" -f $baseName)
-
-$content = @(
-    "Model validation checklist",
-    "==========================",
-    "- Geometry reviewed: [ ]",
-    "- Preview checked: [ ]",
-    "- Overhangs acceptable: [ ]",
-    "- Supports avoided where possible: [ ]",
-    "- Printed successfully: [ ]",
-    "- Notes:"
-)
-
-Set-Content -Path $outputPath -Value $content
-Write-Host "Validation checklist written to $outputPath"
+$invoker = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "invoke-scad-cli.ps1"
+& $invoker -CliArgs $cliArgs
+exit $LASTEXITCODE

@@ -79,13 +79,9 @@ When the user requests a 3D model:
      6. Full-Pass Through-Holes.
 
 4. **Multi-View Rendering & Historical Archiving**:
-   - Execute multi-view render script:
-     ```powershell
-     powershell -ExecutionPolicy Bypass -File ai/shared/scripts/render-scad.ps1 -InputFile <project_folder>/gemini/model.scad -MultiView -Iteration <N>
-     ```
-   - Render print bed layout preview:
-     ```powershell
-     & "C:\Program Files\OpenSCAD\openscad.com" -D 'part="\"print_bed\""' --autocenter --viewall --imgsize=800,600 --camera=0,0,0,120,0,315,200 -o <project_folder>/gemini/model_preview_print_bed.png <project_folder>/gemini/model.scad
+   - Execute the cross-platform multi-view render runner (auto-selects `part="print_bed"` for `model_preview_print_bed.png` when a `part` selector is defined):
+     ```bash
+     uv run python ai/shared/scripts/scad_cli.py render models/<project_folder>/gemini/model.scad --multiview --iteration <N>
      ```
    - Perform cross-section debug render with `#` highlights if hidden internal geometry exists.
 
@@ -93,10 +89,11 @@ When the user requests a 3D model:
    - Inspect `model_preview_iso.png`, `model_preview_top.png`, `model_preview_print_bed.png`, and `model_preview_debug.png`.
    - Verify zero collisions, 100% flat bed contact, self-supporting overhangs ($\le 45^\circ$), and $15\text{ mm}$ inter-part clearance gaps.
 
-6. **Export Binary STL File**:
-   - Export printable STL with `-D 'part="\"print_bed\""'`:
-     ```powershell
-     & "C:\Program Files\OpenSCAD\openscad.com" -D 'part="\"print_bed\""' --export-format binstl -o <project_folder>/gemini/model.stl <project_folder>/gemini/model.scad
+6. **Validate & Export Binary STL File**:
+   - Run validation gate (`--hardwarnings` compile check) and export printable STL (auto-selects `part="print_bed"` when defined):
+     ```bash
+     uv run python ai/shared/scripts/scad_cli.py validate models/<project_folder>/gemini/model.scad
+     uv run python ai/shared/scripts/scad_cli.py export models/<project_folder>/gemini/model.scad
      ```
 
 7. **PrusaSlicer CLI Empirical Validation**:

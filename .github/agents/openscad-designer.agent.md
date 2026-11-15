@@ -57,10 +57,10 @@ Inspect the generated code before running any render (and follow the 6 FDM check
 - **CSG / Hull Optimization:** Group continuous organic shapes into a single `hull()` block instead of nesting multiple overlapping `hull()` calls.
 
 ### 4. Render Multi-View Previews
-Always use the shared render script with `-MultiView` and `-Iteration <N>` for automatic history snapshotting:
+Use the cross-platform `uv` Python runner with `--multiview` and `--iteration <N>` for automatic history snapshotting (it also auto-selects `part="print_bed"` for `model_preview_print_bed.png` when a `part` selector is present and injects `ai/shared/scad/lib` into `OPENSCADPATH`):
 
-```powershell
-powershell -ExecutionPolicy Bypass -File ai/shared/scripts/render-scad.ps1 -InputFile models/<project>/copilot/model.scad -MultiView -Iteration <N>
+```bash
+uv run python ai/shared/scripts/scad_cli.py render models/<project>/copilot/model.scad --multiview --iteration <N>
 ```
 
 This generates current previews in `models/<project>/copilot/` **and** saves a snapshot under `models/<project>/copilot/history/iter_<N>/`:
@@ -70,25 +70,13 @@ This generates current previews in `models/<project>/copilot/` **and** saves a s
 - `model_preview_bottom.png`
 - `model_preview_print_bed.png`
 
-For multi-part models with a `part` selector, also render the dedicated print-bed layout view with `part="print_bed"` so `model_preview_print_bed.png` reflects the printable layout:
-```powershell
-& "C:\Program Files\OpenSCAD\openscad.com" -D 'part="\"print_bed\""' --autocenter --viewall --imgsize=800,600 --camera=0,0,0,120,0,315,200 -o models/<project>/copilot/model_preview_print_bed.png models/<project>/copilot/model.scad
-```
-
 **Highlight / debug pass** (mandatory when design contains internal cutouts, recessed slots, or stacked booleans):
-```powershell
-powershell -ExecutionPolicy Bypass -File ai/shared/scripts/render-scad.ps1 -InputFile models/<project>/copilot/model.scad -Highlight -MultiView
+```bash
+uv run python ai/shared/scripts/scad_cli.py render models/<project>/copilot/model.scad --highlight --multiview
 ```
 Uses `models/<project>/copilot/model.highlight.scad` and outputs `model_preview_highlight_*.png`. Delete `model.highlight.scad` after rendering.
 
-**Fallback — raw CLI (all 5 views):**
-```powershell
-& "C:\Program Files\OpenSCAD\openscad.com" --autocenter --viewall --imgsize=800,600 --camera=0,0,0,60,0,315,200                    -o models/<project>/copilot/model_preview_iso.png       models/<project>/copilot/model.scad
-& "C:\Program Files\OpenSCAD\openscad.com" --autocenter --viewall --imgsize=800,600 --camera=0,0,0,90,0,90,200                     -o models/<project>/copilot/model_preview_side.png      models/<project>/copilot/model.scad
-& "C:\Program Files\OpenSCAD\openscad.com" --projection=ortho --autocenter --viewall --imgsize=800,600 --camera=0,0,0,0,0,0,200    -o models/<project>/copilot/model_preview_top.png       models/<project>/copilot/model.scad
-& "C:\Program Files\OpenSCAD\openscad.com" --projection=ortho --autocenter --viewall --imgsize=800,600 --camera=0,0,0,180,0,0,200  -o models/<project>/copilot/model_preview_bottom.png    models/<project>/copilot/model.scad
-& "C:\Program Files\OpenSCAD\openscad.com" -D 'part="\"print_bed\""' --autocenter --viewall --imgsize=800,600 --camera=0,0,0,120,0,315,200 -o models/<project>/copilot/model_preview_print_bed.png models/<project>/copilot/model.scad
-```
+*(Windows PowerShell shim `ai/shared/scripts/render-scad.ps1` remains available and delegates to `scad_cli.py`.)*
 
 ### 5. Validate All Preview Views
 Inspect **all** generated images. Each view has a specific validation purpose:
@@ -111,19 +99,15 @@ If any geometry issue is found, fix `model.scad` and re-run from Step 4.
 - Identify bridges that are too long.
 - If support would be needed, prefer geometry changes (e.g., 45° chamfers under hooks) over recommending support material.
 
-### 7. Generate Validation Checklist
-```powershell
-powershell -ExecutionPolicy Bypass -File ai/shared/scripts/validate-model.ps1 -InputFile models/<project>/copilot/model.scad
+### 7. Run Validation Gate & Checklist
+```bash
+uv run python ai/shared/scripts/scad_cli.py validate models/<project>/copilot/model.scad
 ```
 
 ### 8. Export Final STL
-Only export once previews and checklist pass (pass `-D 'part="\"print_bed\""'` for multi-part models so the STL exports in flat print-bed orientation):
-```powershell
-powershell -ExecutionPolicy Bypass -File ai/shared/scripts/export-stl.ps1 -InputFile models/<project>/copilot/model.scad
-```
-Fallback (with `part="print_bed"`):
-```powershell
-& "C:\Program Files\OpenSCAD\openscad.com" -D 'part="\"print_bed\""' --export-format binstl -o models/<project>/copilot/model.stl models/<project>/copilot/model.scad
+Only export once previews and validation pass (`scad_cli.py export` auto-selects `part="print_bed"` when defined):
+```bash
+uv run python ai/shared/scripts/scad_cli.py export models/<project>/copilot/model.scad
 ```
 
 ### 9. Create `model_log.json`

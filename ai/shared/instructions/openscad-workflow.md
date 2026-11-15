@@ -137,17 +137,24 @@ The `debug` pass is mandatory whenever the design contains internal cutouts, rec
 
 ---
 
-## OpenSCAD CLI
+## OpenSCAD CLI & Cross-Platform Runner
 
-Preferred command:
+Preferred cross-platform runner (`uv`-managed, auto-detects OpenSCAD on Windows/macOS/Linux, handles headless Linux via `xvfb-run` when present, and adds `ai/shared/scad/lib` to `OPENSCADPATH`):
 
-- openscad
+```bash
+uv run python ai/shared/scripts/scad_cli.py doctor
+uv run python ai/shared/scripts/scad_cli.py render models/<project>/model.scad --multiview --iteration 1
+uv run python ai/shared/scripts/scad_cli.py validate models/<project>/model.scad
+uv run python ai/shared/scripts/scad_cli.py export models/<project>/model.scad
+```
 
-Fallback paths:
+*(The legacy PowerShell scripts `render-scad.ps1`, `validate-model.ps1`, and `export-stl.ps1` delegate to `scad_cli.py`.)*
 
-- Windows: %ProgramFiles%\OpenSCAD\openscad.exe
-- macOS: /Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD
-- Linux: /usr/bin/openscad
+Fallback raw OpenSCAD paths:
+
+- Windows: `%ProgramFiles%\OpenSCAD\openscad.com`
+- macOS: `/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD`
+- Linux: `/usr/bin/openscad`
 
 ## Validation Render Commands
 

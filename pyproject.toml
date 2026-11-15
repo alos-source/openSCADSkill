@@ -1,0 +1,6 @@
+[project]
+name = "openscad-skill"
+version = "0.1.0"
+description = "Cross-platform OpenSCAD agent runner and validation utilities"
+requires-python = ">=3.10"
+dependencies = []

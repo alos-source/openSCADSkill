@@ -13,5 +13,6 @@ Use this skill once the preview looks correct and the design is ready to export.
 3. Keep the output next to the project source file.
 
 ## Usage
-- Run `ai/shared/scripts/export-stl.ps1 -InputFile <path>`.
+- Run `uv run python ai/shared/scripts/scad_cli.py export <path>` (or `ai/shared/scripts/export-stl.ps1 -InputFile <path>` on Windows).
+- Automatically selects `part="print_bed"` when defined in the `.scad` file; override with `--part <name>` or `--no-auto-part`.
 - The output defaults to `<input>.stl`.
