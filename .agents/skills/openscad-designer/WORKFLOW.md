@@ -5,13 +5,13 @@ This workflow is a simple, repeatable process for creating printable OpenSCAD mo
 ## 1. Define the goal & Approve Spec
 - Clarify the object, size, mounting method, mechanism, and print constraints.
 - Note any important tolerances, hardware, or support-free requirements.
-- Draft `model_spec.md` in the project folder with proposed dimensions, features, clearances, and print orientation.
-- **Spec Review Gate:** Surface any open questions or assumptions and ask the user to review and approve `model_spec.md` before writing `model.scad` or rendering previews (unless the user explicitly asks to skip review).
+- Draft `<slug>_spec.md` in `models/<slug>/<agent>/` with proposed dimensions, features, clearances, and print orientation.
+- **Spec Review Gate:** Surface any open questions or assumptions and ask the user to review and approve `<slug>_spec.md` before writing `<slug>.scad` or rendering previews (unless the user explicitly asks to skip review).
 
 ## 2. Create a clean first version
-- Create or reuse a dedicated project folder.
+- Create or reuse a dedicated project folder `models/<slug>/<agent>/`.
 - Start with a simple, valid model and keep parameters at the top of the file.
-- Use a clear naming convention such as `model.scad` for the current version.
+- Use `<slug>.scad` as the filename stem so it stays recognizable across OpenSCAD, slicers, and editor history.
 
 ## 3. Code-Audit & Symmetry Check
 - Audit all `translate()` and `linear_extrude()` commands for nested/stacked geometry (lips, steps, chamfers).
@@ -38,16 +38,19 @@ This workflow is a simple, repeatable process for creating printable OpenSCAD mo
 
 ## 7. Export and document
 - Export the final model to binary STL (`--export-format binstl` or `ai/shared/scripts/export-stl.ps1`) when the design is stable.
-- Save the final artifacts in the project folder, for example:
-  - `model.scad`
-  - `model_preview_iso.png`
-  - `model_preview_side.png`
-  - `model_preview_top.png`
-  - `model_preview_debug.png`
-  - `model_preview_print_bed.png`
+- Save the final artifacts in `models/<slug>/<agent>/`:
+  - `<slug>.scad`
+  - `<slug>.stl`
+  - `<slug>_spec.md`
+  - `<slug>_log.json`
+  - `README.md`
+  - `previews/<slug>_preview_iso.png`
+  - `previews/<slug>_preview_side.png`
+  - `previews/<slug>_preview_top.png`
+  - `previews/<slug>_preview_bottom.png`
+  - `previews/<slug>_preview_debug.png`
+  - `previews/<slug>_preview_print_bed.png`
   - `history/iter_1/`, `history/iter_2/` (Iteration snapshots)
-  - `model.stl`
-  - `README.md` (optional)
 
 ## Quality bar
 A design is ready when:

@@ -47,9 +47,14 @@ if (-not $openscadExe) {
 
 $baseName = [System.IO.Path]::GetFileNameWithoutExtension($InputFile)
 $dir = Split-Path -Parent $InputFile
+$previewDir = Join-Path $dir "previews"
+
+if (-not (Test-Path -LiteralPath $previewDir)) {
+    New-Item -ItemType Directory -Path $previewDir -Force | Out-Null
+}
 
 if (-not $OutputFile) {
-    $OutputFile = Join-Path $dir ("{0}_preview.png" -f $baseName)
+    $OutputFile = Join-Path $previewDir ("{0}_preview.png" -f $baseName)
 }
 
 function Invoke-OpenSCADRender {
@@ -103,11 +108,11 @@ if ($Highlight) {
     }
 
     if ($MultiView) {
-        $isoOutput = Join-Path $dir ("{0}_preview_highlight_iso.png" -f $baseName)
-        $sideOutput = Join-Path $dir ("{0}_preview_highlight_side.png" -f $baseName)
-        $topOutput = Join-Path $dir ("{0}_preview_highlight_top.png" -f $baseName)
-        $bottomOutput = Join-Path $dir ("{0}_preview_highlight_bottom.png" -f $baseName)
-        $printBedOutput = Join-Path $dir ("{0}_preview_highlight_print_bed.png" -f $baseName)
+        $isoOutput = Join-Path $previewDir ("{0}_preview_highlight_iso.png" -f $baseName)
+        $sideOutput = Join-Path $previewDir ("{0}_preview_highlight_side.png" -f $baseName)
+        $topOutput = Join-Path $previewDir ("{0}_preview_highlight_top.png" -f $baseName)
+        $bottomOutput = Join-Path $previewDir ("{0}_preview_highlight_bottom.png" -f $baseName)
+        $printBedOutput = Join-Path $previewDir ("{0}_preview_highlight_print_bed.png" -f $baseName)
 
         Invoke-OpenSCADRender -Destination $isoOutput -Camera "0,0,0,60,0,315,200" -AutoCenter -ViewAll -Mode "highlight"
         Invoke-OpenSCADRender -Destination $sideOutput -Camera "0,0,0,90,0,90,200" -AutoCenter -ViewAll -Mode "highlight"
@@ -116,16 +121,16 @@ if ($Highlight) {
         Invoke-OpenSCADRender -Destination $printBedOutput -Camera "0,0,0,120,0,315,200" -AutoCenter -ViewAll -Mode "highlight"
     }
     else {
-        $highlightOutput = Join-Path $dir ("{0}_preview_highlight.png" -f $baseName)
+        $highlightOutput = Join-Path $previewDir ("{0}_preview_highlight.png" -f $baseName)
         Invoke-OpenSCADRender -Destination $highlightOutput -Camera "" -Mode "highlight"
     }
 }
 elseif ($MultiView) {
-    $isoOutput = Join-Path $dir ("{0}_preview_iso.png" -f $baseName)
-    $sideOutput = Join-Path $dir ("{0}_preview_side.png" -f $baseName)
-    $topOutput = Join-Path $dir ("{0}_preview_top.png" -f $baseName)
-    $bottomOutput = Join-Path $dir ("{0}_preview_bottom.png" -f $baseName)
-    $printBedOutput = Join-Path $dir ("{0}_preview_print_bed.png" -f $baseName)
+    $isoOutput = Join-Path $previewDir ("{0}_preview_iso.png" -f $baseName)
+    $sideOutput = Join-Path $previewDir ("{0}_preview_side.png" -f $baseName)
+    $topOutput = Join-Path $previewDir ("{0}_preview_top.png" -f $baseName)
+    $bottomOutput = Join-Path $previewDir ("{0}_preview_bottom.png" -f $baseName)
+    $printBedOutput = Join-Path $previewDir ("{0}_preview_print_bed.png" -f $baseName)
 
     Invoke-OpenSCADRender -Destination $isoOutput -Camera "0,0,0,60,0,315,200" -AutoCenter -ViewAll
     Invoke-OpenSCADRender -Destination $sideOutput -Camera "0,0,0,90,0,90,200" -AutoCenter -ViewAll

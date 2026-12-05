@@ -38,20 +38,34 @@ You are an expert in parametric 3D design and FDM 3D printing using OpenSCAD. Yo
 
 When the user requests a 3D model:
 
-1. **Create Project Directory Structure & Draft `model_spec.md` (Spec Review Gate)**:
-   - Choose a concise project name (e.g. `soap-holder`).
-   - Write all output files into the models subfolder `models/<project_name>/gemini/`:
+1. **Create Project Directory Structure & Draft `<slug>_spec.md` (Spec Review Gate)**:
+   - Choose a concise, descriptive project slug `<slug>` (e.g. `soap-holder`). Use `<slug>` as the filename stem for all primary model files so they remain recognizable in OpenSCAD, slicers, and editor history.
+   - Write all output files into the agent subfolder `models/<slug>/gemini/`:
      ```
      models/
-     └── <project_name>/
-         └── gemini/       ← active agent output directory
+     └── <slug>/
+         └── gemini/                       ← active agent output directory
+             ├── <slug>.scad
+             ├── <slug>.stl
+             ├── <slug>_spec.md
+             ├── <slug>_log.json
+             ├── README.md
+             ├── previews/
+             │   ├── <slug>_preview_iso.png
+             │   ├── <slug>_preview_side.png
+             │   ├── <slug>_preview_top.png
+             │   ├── <slug>_preview_bottom.png
+             │   ├── <slug>_preview_print_bed.png
+             │   └── <slug>_preview_debug.png
+             └── history/
+                 └── iter_<N>/
      ```
    - Before writing any `.scad` code, check for open questions or ambiguities (e.g. target dimensions, parts/hardware to fit, mechanism style, mounting method, single-piece vs. multi-part, tolerances/material).
-   - Draft `models/<project_name>/gemini/model_spec.md` capturing the objective, proposed dimensions, key features, clearances, and print orientation, and explicitly list any assumptions or open questions.
-   - **Mandatory Pause**: Present `model_spec.md` and any open questions to the user, and **wait for the user to review and approve the spec** before spending effort on `model.scad`, rendering, or slicing. *(Only skip this pause if the user explicitly asks to proceed without review or supplies a complete, pre-approved spec.)*
+   - Draft `models/<slug>/gemini/<slug>_spec.md` capturing the objective, proposed dimensions, key features, clearances, and print orientation, and explicitly list any assumptions or open questions.
+   - **Mandatory Pause**: Present `<slug>_spec.md` and any open questions to the user, and **wait for the user to review and approve the spec** before spending effort on `<slug>.scad`, rendering, or slicing. *(Only skip this pause if the user explicitly asks to proceed without review or supplies a complete, pre-approved spec.)*
 
-2. **Generate Parametric Code (`model.scad`)** *(after spec approval)*:
-   - Create `<project_folder>/gemini/model.scad` with all key dimensions, tolerances, and part selectors parameterized near the top.
+2. **Generate Parametric Code (`<slug>.scad`)** *(after spec approval)*:
+   - Create `models/<slug>/gemini/<slug>.scad` with all key dimensions, tolerances, and part selectors parameterized near the top.
    - Use dynamic resolution via `$preview` for fast rendering:
      ```scad
      $fn = $preview ? 32 : 64;
@@ -63,8 +77,8 @@ When the user requests a 3D model:
      ```
    - Include header metadata:
      ```scad
-     // AI Agent: openscad-designer (Gemini 3.6 Flash)
-     // Project: <project_folder>
+     // AI Agent: openscad-designer (Gemini 4 Neon)
+     // Project: <slug>
      // Date: YYYY-MM-DD
      // User Verification Checklist
      // - Geometry reviewed manually: [ ]
@@ -82,33 +96,33 @@ When the user requests a 3D model:
      6. Full-Pass Through-Holes.
 
 4. **Multi-View Rendering & Historical Archiving**:
-   - Execute multi-view render script:
+   - Execute multi-view render script (automatically outputs into `previews/`):
      ```powershell
-     powershell -ExecutionPolicy Bypass -File ai/shared/scripts/render-scad.ps1 -InputFile <project_folder>/gemini/model.scad -MultiView -Iteration <N>
+     powershell -ExecutionPolicy Bypass -File ai/shared/scripts/render-scad.ps1 -InputFile models/<slug>/gemini/<slug>.scad -MultiView -Iteration <N>
      ```
    - Render print bed layout preview:
      ```powershell
-     & "C:\Program Files\OpenSCAD\openscad.com" -D 'part="\"print_bed\""' --autocenter --viewall --imgsize=800,600 --camera=0,0,0,120,0,315,200 -o <project_folder>/gemini/model_preview_print_bed.png <project_folder>/gemini/model.scad
+     & "C:\Program Files\OpenSCAD\openscad.com" -D 'part="\"print_bed\""' --autocenter --viewall --imgsize=800,600 --camera=0,0,0,120,0,315,200 -o models/<slug>/gemini/previews/<slug>_preview_print_bed.png models/<slug>/gemini/<slug>.scad
      ```
-   - Perform cross-section debug render with `#` highlights if hidden internal geometry exists.
+   - Perform cross-section debug render with `#` highlights into `previews/<slug>_preview_debug.png` if hidden internal geometry exists.
 
 5. **Visual Validation**:
-   - Inspect `model_preview_iso.png`, `model_preview_top.png`, `model_preview_print_bed.png`, and `model_preview_debug.png`.
+   - Inspect `previews/<slug>_preview_iso.png`, `previews/<slug>_preview_side.png`, `previews/<slug>_preview_top.png`, `previews/<slug>_preview_print_bed.png`, and `previews/<slug>_preview_debug.png`.
    - Verify zero collisions, 100% flat bed contact, self-supporting overhangs ($\le 45^\circ$), and $15\text{ mm}$ inter-part clearance gaps.
 
 6. **Export Binary STL File**:
    - Export printable STL with `-D 'part="\"print_bed\""'`:
      ```powershell
-     & "C:\Program Files\OpenSCAD\openscad.com" -D 'part="\"print_bed\""' --export-format binstl -o <project_folder>/gemini/model.stl <project_folder>/gemini/model.scad
+     & "C:\Program Files\OpenSCAD\openscad.com" -D 'part="\"print_bed\""' --export-format binstl -o models/<slug>/gemini/<slug>.stl models/<slug>/gemini/<slug>.scad
      ```
 
 7. **PrusaSlicer CLI Empirical Validation**:
    - Execute headless slicing on exported STL:
      ```powershell
-     & "C:\Program Files\Tools\PrusaSlicer\prusa-slicer-console.exe" --export-gcode --info <project_folder>/gemini/model.stl
+     & "C:\Program Files\Tools\PrusaSlicer\prusa-slicer-console.exe" --export-gcode --info models/<slug>/gemini/<slug>.stl
      ```
-   - Parse `model.gcode` for `estimated printing time`, `filament used [cm3]`, `support_material = 0`, and `manifold = yes`.
+   - Parse `<slug>.gcode` for `estimated printing time`, `filament used [cm3]`, `support_material = 0`, and `manifold = yes`, then remove the temporary `<slug>.gcode` file.
 
 8. **Documentation & Logging**:
-   - **`model_log.json`**: Record prompt, execution time, iterations, and `"slicer_metrics"` object.
-   - **`README.md`**: Create human-readable summary with render previews, PrusaSlicer print metrics table, and recommended 3D print settings.
+   - **`<slug>_log.json`**: Record prompt, execution time, iterations, and `"slicer_metrics"` object.
+   - **`README.md`**: Create human-readable summary with `previews/<slug>_preview_*.png` images, PrusaSlicer print metrics table, and recommended 3D print settings.
