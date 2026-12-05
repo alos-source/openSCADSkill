@@ -1,0 +1,51 @@
+{
+    "parameterSets": {
+        "Standardwerte des Designs": {
+            "corner_radius": "8",
+            "enable_alignment_ridges": "false",
+            "enable_stacking": "true",
+            "eps": "0.2",
+            "floor_thickness": "2.4",
+            "funnel_throat_w": "46",
+            "inner_floor_chamfer": "2",
+            "part": "all",
+            "ridge_count": "4",
+            "ridge_height": "2",
+            "ridge_width": "2",
+            "spout_angle": "-45",
+            "spout_length": "16",
+            "spout_tip_radius": "2",
+            "spout_tip_width": "38",
+            "stack_clearance": "0.5",
+            "stack_step_height": "2.4",
+            "tray_depth": "120",
+            "tray_height": "18",
+            "tray_width": "120",
+            "wall_thickness": "2.4"
+        },
+        "Big": {
+            "corner_radius": "8",
+            "enable_alignment_ridges": "false",
+            "enable_stacking": "true",
+            "eps": "0.2",
+            "floor_thickness": "2.4",
+            "funnel_throat_w": "48",
+            "inner_floor_chamfer": "2",
+            "part": "all",
+            "ridge_count": "4",
+            "ridge_height": "2",
+            "ridge_width": "2",
+            "spout_angle": "-45",
+            "spout_length": "16",
+            "spout_tip_radius": "2",
+            "spout_tip_width": "38",
+            "stack_clearance": "0.5",
+            "stack_step_height": "2.4",
+            "tray_depth": "120",
+            "tray_height": "18",
+            "tray_width": "120",
+            "wall_thickness": "2.4"
+        }
+    },
+    "fileFormatVersion": "1"
+}

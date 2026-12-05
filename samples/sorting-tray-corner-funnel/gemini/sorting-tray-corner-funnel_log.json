@@ -1,0 +1,39 @@
+{
+  "project": "sorting-tray-corner-funnel",
+  "agent": "openscad-designer (Gemini 4 Neon)",
+  "date": "2026-12-05",
+  "prompt": "Please design a Sorting tray with funnel at corner to easily return small items to container.",
+  "spec_review_completed": true,
+  "iterations": 2,
+  "iteration_notes": [
+    "Iteration 1: Initial single-piece parametric sorting tray with corner pouring funnel, 45-deg concave-safe inner floor chamfer, optional alignment ridges, and optional 45-deg support-free stacking step.",
+    "Iteration 2: Refined corner funnel outer 2D geometry so funnel walls start flush on the front (Y=0) and right (X=W) walls with a smooth 4mm concave fillet blend, eliminating outward throat ears."
+  ],
+  "fdm_audit": {
+    "multi_axis_clearances": "PASS (optional stacking clearance: 0.50mm per side / 1.00mm total)",
+    "z_bound_safety": "PASS (min_z = 0.000mm)",
+    "bed_surface_flatness": "PASS (100% flat bottom across tray and spout)",
+    "per_part_orientation_and_disjointness": "PASS (single-piece upright print)",
+    "annular_ring_subtractions": "N/A",
+    "full_pass_through_holes": "PASS (spout exit channel opens cleanly past tip)",
+    "support_free": "PASS (0 overhangs > 45 deg, support_material = 0)"
+  },
+  "slicer_metrics": {
+    "slicer": "PrusaSlicer CLI",
+    "manifold": true,
+    "number_of_parts": 1,
+    "number_of_facets": 5092,
+    "bounding_box_mm": {
+      "x": 147.45,
+      "y": 147.45,
+      "z": 18.0
+    },
+    "min_z_mm": 0.0,
+    "model_volume_mm3": 57163.36,
+    "filament_used_mm": 20672.18,
+    "filament_used_cm3": 49.72,
+    "estimated_pla_mass_g": 61.7,
+    "estimated_printing_time": "4h 0m 6s",
+    "support_material": 0
+  }
+}
