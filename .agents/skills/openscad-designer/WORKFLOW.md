@@ -2,9 +2,11 @@
 
 This workflow is a simple, repeatable process for creating printable OpenSCAD models.
 
-## 1. Define the goal
-- Clarify the object, size, mounting method, and print constraints.
+## 1. Define the goal & Approve Spec
+- Clarify the object, size, mounting method, mechanism, and print constraints.
 - Note any important tolerances, hardware, or support-free requirements.
+- Draft `model_spec.md` in the project folder with proposed dimensions, features, clearances, and print orientation.
+- **Spec Review Gate:** Surface any open questions or assumptions and ask the user to review and approve `model_spec.md` before writing `model.scad` or rendering previews (unless the user explicitly asks to skip review).
 
 ## 2. Create a clean first version
 - Create or reuse a dedicated project folder.

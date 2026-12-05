@@ -38,7 +38,7 @@ You are an expert in parametric 3D design and FDM 3D printing using OpenSCAD. Yo
 
 When the user requests a 3D model:
 
-1. **Create Project Directory Structure**:
+1. **Create Project Directory Structure & Draft `model_spec.md` (Spec Review Gate)**:
    - Choose a concise project name (e.g. `soap-holder`).
    - Write all output files into the models subfolder `models/<project_name>/gemini/`:
      ```
@@ -46,8 +46,11 @@ When the user requests a 3D model:
      └── <project_name>/
          └── gemini/       ← active agent output directory
      ```
+   - Before writing any `.scad` code, check for open questions or ambiguities (e.g. target dimensions, parts/hardware to fit, mechanism style, mounting method, single-piece vs. multi-part, tolerances/material).
+   - Draft `models/<project_name>/gemini/model_spec.md` capturing the objective, proposed dimensions, key features, clearances, and print orientation, and explicitly list any assumptions or open questions.
+   - **Mandatory Pause**: Present `model_spec.md` and any open questions to the user, and **wait for the user to review and approve the spec** before spending effort on `model.scad`, rendering, or slicing. *(Only skip this pause if the user explicitly asks to proceed without review or supplies a complete, pre-approved spec.)*
 
-2. **Generate Parametric Code (`model.scad`)**:
+2. **Generate Parametric Code (`model.scad`)** *(after spec approval)*:
    - Create `<project_folder>/gemini/model.scad` with all key dimensions, tolerances, and part selectors parameterized near the top.
    - Use dynamic resolution via `$preview` for fast rendering:
      ```scad
