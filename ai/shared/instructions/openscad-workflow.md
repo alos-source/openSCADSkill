@@ -50,6 +50,10 @@ Temporary debug file (must be removed after validation):
 
 - `models/<slug>/<agent>/debug.scad`
 
+Optional publishing file (generated on request or offered as the final step):
+
+- `models/<slug>/<agent>/<slug>_listing.md` — copy-paste-ready model description for MakerWorld, Printables, Thingiverse, and similar platforms.
+
 ## Header Requirements for model.scad
 
 Include this block at the top of each model file:
@@ -217,6 +221,20 @@ openscad -D 'part="print_bed"' --export-format binstl -o models/<slug>/<agent>/<
 6. **Fully Open Channels**: Through-holes, punch channels, and slots pass completely through from $Z = -0.1$ to $Z = h + 0.1$.
 7. **Clean Debug View**: No unintended hidden intersections or Z-fighting in debug renders.
 8. **Manifold STL Export**: STL export succeeds without geometry or manifold errors.
+
+## Optional Platform Listing (`<slug>_listing.md`)
+
+As an optional final step (generated automatically if requested, or offered after export and validation), agents can produce `models/<slug>/<agent>/<slug>_listing.md` formatted for direct copy-paste into **MakerWorld**, **Printables**, **Thingiverse**, or **Cults3D**:
+
+- **Clean Portable Markdown**: Do not embed local `file://` paths; reference uploaded images generically if needed.
+- **Required Sections**:
+  1. **Title** (clear, searchable, noting "Parametric" when applicable)
+  2. **Short Summary** (1–2 sentences for platform preview cards)
+  3. **Category & Tags** (8–12 relevant keywords, e.g. `parametric`, `openscad`, `support-free`)
+  4. **Description & Features** (functional highlights, key dimensions, and required hardware/inserts)
+  5. **Customization Guide** (main OpenSCAD Customizer / MakerWorld Parametric Model Maker variables)
+  6. **Recommended Print Settings** (material, layer height, walls, infill, supports, orientation, and empirical time/filament if sliced)
+  7. **Assembly / Post-Processing** (when multi-part or using inserts/liners)
 
 ## Agent Integration Guidance
 

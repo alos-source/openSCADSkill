@@ -43,6 +43,7 @@ This workflow is a simple, repeatable process for creating printable OpenSCAD mo
   - `<slug>.stl`
   - `<slug>_spec.md`
   - `<slug>_log.json`
+  - `<slug>_listing.md` *(optional — platform publishing description for MakerWorld, Printables, Thingiverse, etc.)*
   - `README.md`
   - `previews/<slug>_preview_iso.png`
   - `previews/<slug>_preview_side.png`
@@ -51,6 +52,9 @@ This workflow is a simple, repeatable process for creating printable OpenSCAD mo
   - `previews/<slug>_preview_debug.png`
   - `previews/<slug>_preview_print_bed.png`
   - `history/iter_1/`, `history/iter_2/` (Iteration snapshots)
+
+## 8. Generate Platform Listing *(Optional)*
+- If requested (or accepted when offered at the end of the workflow), create `models/<slug>/<agent>/<slug>_listing.md` containing a copy-paste-ready model description for **MakerWorld**, **Printables**, **Thingiverse**, etc. (title, short summary, tags, features, dimensions, Customizer notes, recommended print settings, and assembly/insert instructions, without local `file://` links).
 
 ## Quality bar
 A design is ready when:
