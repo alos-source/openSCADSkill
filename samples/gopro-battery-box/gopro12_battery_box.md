@@ -17,16 +17,14 @@ Damit die MicroSD-Speicherkarten das Schließen des Schiebedeckels **nicht block
 
 ## 📸 Finale Vorschaubilder
 
-````carousel
-![Isometrische Ansicht mit Akku- und SD-Finger-Aussparungen](preview_iso.png)
-<!-- slide -->
-![Druckbett-Anordnung (Aufrecht flach auf Z=0 mit 0% Support)](preview_print_bed.png)
-````
+| Isometrische Ansicht | Druckbett-Anordnung (Z=0, 0% Support) |
+| :---: | :---: |
+| ![Isometrische Ansicht mit Akku- und SD-Finger-Aussparungen](preview_iso.png) | ![Druckbett-Anordnung (Aufrecht flach auf Z=0 mit 0% Support)](preview_print_bed.png) |
 
 ---
 
 ## 📁 Verfügbare 3D-Druck-Dateien
 
-- **STL (Kollisionsfreie Druckbett-Datei):** [model_print_bed.stl](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/gopro-battery-box/model_print_bed.stl)
-- **STL (Montierte Vorschau):** [model.stl](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/gopro-battery-box/model.stl)
-- **OpenSCAD Quellcode:** [model.scad](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/gopro-battery-box/model.scad)
+- **STL (Kollisionsfreie Druckbett-Datei):** [model_print_bed.stl](model_print_bed.stl)
+- **STL (Montierte Vorschau):** [model.stl](model.stl)
+- **OpenSCAD Quellcode:** [model.scad](model.scad)

@@ -6,19 +6,13 @@ A 3D-printable, monolithic regular hexagonal dice tray designed in OpenSCAD. Eng
 
 ## 📸 Model Previews
 
-````carousel
-![Isometric View](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model_preview_iso.png)
-<!-- slide -->
-![Side View](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model_preview_side.png)
-<!-- slide -->
-![Top View](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model_preview_top.png)
-<!-- slide -->
-![Bottom View](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model_preview_bottom.png)
-<!-- slide -->
-![Print Bed View](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model_preview_print_bed.png)
-<!-- slide -->
-![Debug Cutaway](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model_preview_debug.png)
-````
+| Isometric | Side Profile | Top Orthographic |
+| :---: | :---: | :---: |
+| ![Isometric View](model_preview_iso.png) | ![Side View](model_preview_side.png) | ![Top View](model_preview_top.png) |
+
+| Underside | Print Bed View | Cross-Section Debug |
+| :---: | :---: | :---: |
+| ![Bottom View](model_preview_bottom.png) | ![Print Bed View](model_preview_print_bed.png) | ![Debug Cutaway](model_preview_debug.png) |
 
 ---
 
@@ -92,7 +86,6 @@ All parameters are customizable via the OpenSCAD Customizer:
 - **Platform Listing**: [hexagon-dice-tray_listing.md](hexagon-dice-tray_listing.md)
 - **Source Code**: [model.scad](model.scad)
 - **Printable STL (Standard 210 mm)**: [model.stl](model.stl)
-- **Sliced G-code**: [model.gcode](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model.gcode)
-- **Specification**: [requirements.md](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/requirements.md)
-- **Validation Checklist**: [model_validation.txt](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model_validation.txt)
-- **Audit Log**: [model_log.json](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model_log.json)
+- **Specification**: [requirements.md](requirements.md)
+- **Validation Checklist**: [model_validation.txt](model_validation.txt)
+- **Audit Log**: [model_log.json](model_log.json)

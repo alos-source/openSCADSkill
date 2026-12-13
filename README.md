@@ -147,23 +147,11 @@ uv run python -m unittest discover -s tests -v
 
 This repository includes tracked reference models in [`samples/`](samples/):
 
-### 📦 Electronics & Mechanical Assemblies
-- 🪴 **[Self-Watering Planter](samples/self-watering-planter)** — 2-part nested planter (inner strainer + outer water reservoir)
-- 💨 **[PC Desk Fan Airflow Nozzle](samples/pc-desk-fan-amplifier)** — 120mm fan duct amplifier using BOSL2 hull geometry
-- 🔩 **[Threaded Canister](samples/threaded-canister)** — Storage jar with BOSL2 ISO threads & knurled cap grip
-- 🎛️ **[35mm DIN-Rail Bracket](samples/din-rail-bracket)** — EN 50022 mounting clip with spring latch & screw holes
-- 📦 **[Wemos D1 LED Controller](samples/wemos-d1-led-controller)** — Microcontroller housing with snap-fit lid
-
-### 🛠️ Desk, Gaming & Workshop Accessories
-- 🎲 **[Hexagon Dice Tray](samples/hexagon-dice-tray/gemini)** — 105° flared walls, 5 mm anti-catch fillet, 3 mm cardboard floor pocket, `Ender3_S1_Pro_185mm` parameterSet & MakerWorld/Printables listing
+- 🎲 **[Hexagon Dice Tray](samples/hexagon-dice-tray/gemini)** — Regular hexagonal tray with 105° flared walls, 5 mm anti-catch fillet, 3 mm cardboard floor pocket, `Ender3_S1_Pro_185mm` parameterSet & MakerWorld/Printables listing
 - 🔽 **[Sorting Tray Corner Funnel](samples/sorting-tray-corner-funnel/gemini)** — Single-piece parts tray with integrated corner pouring spout, stacking step & Customizer presets
-- 🚪 **[WC Doorframe Sign](samples/wc-doorframe-sign)** — Dual-color door sign with chamfered frame mounting
-- 🗃️ **[Gridfinity SD & USB Bin](samples/gridfinity-sd-usb-bin)** — Modular Gridfinity tray with SD card & USB slots
-- 🐝 **[Honeycomb Wall Panel](samples/honeycomb-wall-panel)** — Interlocking hex grid with countersunk screw holes
-- 🧵 **[Spool Hub Adapter](samples/spool-hub-adapter)** — Tapered 50–75mm spool ring with 608ZZ bearing seat
-- 📎 **[Compliant Bag Sealing Clip](samples/compliant-bag-clip)** — 1-piece print-in-place clip with living hinge
-- 📷 **[GoPro Battery Box](samples/gopro-battery-box)** — Compact multi-battery travel case with latch
-- 🎮 **[Xbox Controller Wallmount](samples/xbox-controller-wallmount)** — Ergonomic wall bracket
+- 💡 **[Philips Hue Smart Button v2 Base](samples/hue-smart-button-v2-base)** — Wall adapter for German System 55 & 80×80 mm light switch frames with open/internal magnet pocket
+- 📷 **[GoPro Battery Box](samples/gopro-battery-box/gopro12_battery_box.md)** — Compact multi-battery travel case with sliding lid & collision-free microSD finger notches *(includes real print photo)*
+- 🚪 **[WC Doorframe Sign](samples/wc-doorframe-sign)** — Dual-color doorframe sign with chamfered corner mounting *(includes real print photo)*
 
 ---
 

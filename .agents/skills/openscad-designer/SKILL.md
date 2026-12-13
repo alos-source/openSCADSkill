@@ -137,7 +137,7 @@ When the user requests a 3D model:
 
 8. **Documentation & Logging**:
    - **`<slug>_log.json`**: Record prompt, execution time, iterations, and `"slicer_metrics"` object.
-   - **`README.md`**: Create human-readable summary with `previews/<slug>_preview_*.png` images, PrusaSlicer print metrics table, and recommended 3D print settings.
+   - **`README.md`**: Create human-readable GitHub-compatible summary with standard Markdown image tables using **relative paths** (`previews/<slug>_preview_*.png`, `<slug>.scad`, `<slug>.stl` — **never** `file://` URLs or `carousel` blocks), PrusaSlicer print metrics table, and recommended 3D print settings.
 
 9. **Platform Publishing Description (`<slug>_listing.md`) *(Optional)***:
    - Ready-to-paste model description tailored for 3D printing platforms (**MakerWorld**, **Printables**, **Thingiverse**, etc.) with no local `file://` links.
