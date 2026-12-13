@@ -1,0 +1,9 @@
+Model validation checklist
+==========================
+- OpenSCAD compile & --hardwarnings: [x] (21684 bytes STL)
+- Geometry reviewed: [ ]
+- Preview checked: [ ]
+- Overhangs acceptable: [ ]
+- Supports avoided where possible: [ ]
+- Printed successfully: [ ]
+- Notes:

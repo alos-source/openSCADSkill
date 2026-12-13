@@ -1,0 +1,34 @@
+{
+  "agent": "openscad-designer",
+  "model_name": "hexagon-dice-tray",
+  "prompt": "Create a regular hexagonal dice tray (210 mm outer F2F, 30 mm height, 4.5 mm walls angled at 105 deg, 5 mm floor-to-wall fillet, 1.5 mm top rim chamfer) updated with a 3.0 mm recessed cardboard floor pocket over a 2.0 mm solid plastic base.",
+  "timestamp": "2026-12-13T09:14:00Z",
+  "iterations": 2,
+  "status": "SUCCESS",
+  "slicer_metrics": {
+    "slicer_engine": "PrusaSlicer 2.9.6",
+    "manifold": true,
+    "facets": 432,
+    "solid_volume_cm3": 162.49,
+    "volume_cm3": 109.38,
+    "filament_length_mm": 45475.30,
+    "estimated_pla_weight_g": 135.6,
+    "estimated_print_time": "11h 17m 12s",
+    "support_required": false,
+    "support_material": 0,
+    "bounding_box_mm": {
+      "x": 242.49,
+      "y": 210.0,
+      "z": 30.0
+    }
+  },
+  "fdm_audit": {
+    "multi_axis_clearance": "Single monolithic part; cardboard floor pocket is 180.42 mm F2F (104.16 mm side length) x 3.0 mm deep over 2.0 mm solid base",
+    "z_bound_safety": true,
+    "bed_contact_flatness": true,
+    "bed_contact_flat_to_flat_mm": 193.85,
+    "part_disjointness_gap_mm": null,
+    "support_free_overhangs": true,
+    "max_exterior_overhang_deg": 15.0
+  }
+}
