@@ -395,6 +395,7 @@ def run_render(args: argparse.Namespace) -> dict[str, object]:
     openscad_bin = find_openscad()
     env = build_openscad_env()
     out_dir = input_file.parent
+    preview_dir = out_dir / "previews"
     stem = input_file.stem
     supports_print_bed = has_print_bed_selector(source_file)
 
@@ -402,6 +403,7 @@ def run_render(args: argparse.Namespace) -> dict[str, object]:
     warnings: list[str] = []
 
     if args.multiview:
+        preview_dir.mkdir(parents=True, exist_ok=True)
         presets = resolve_views(args.views)
         for preset in presets:
             suffix = (
@@ -409,7 +411,7 @@ def run_render(args: argparse.Namespace) -> dict[str, object]:
                 if args.highlight
                 else preset.suffix
             )
-            dest = out_dir / f"{stem}{suffix}"
+            dest = preview_dir / f"{stem}{suffix}"
             part_value = args.part
             if part_value is None and preset.default_part == "print_bed" and supports_print_bed:
                 part_value = "print_bed"
@@ -431,7 +433,11 @@ def run_render(args: argparse.Namespace) -> dict[str, object]:
             generated.append(dest)
     else:
         default_suffix = "_preview_highlight.png" if args.highlight else "_preview.png"
-        dest = Path(args.output_file).resolve() if args.output_file else out_dir / f"{stem}{default_suffix}"
+        dest = (
+            Path(args.output_file).resolve()
+            if args.output_file
+            else preview_dir / f"{stem}{default_suffix}"
+        )
         dest.parent.mkdir(parents=True, exist_ok=True)
         cmd = build_render_command(
             openscad_bin=openscad_bin,

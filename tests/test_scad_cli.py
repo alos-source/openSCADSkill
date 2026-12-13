@@ -174,7 +174,11 @@ class TestSubcommands(unittest.TestCase):
             # Only the print_bed view should auto-inject -D part="print_bed"
             print_bed_cmds = [c for c in recorded_cmds if 'part="print_bed"' in c]
             self.assertEqual(len(print_bed_cmds), 1)
-            self.assertTrue(print_bed_cmds[0][-2].endswith("model_preview_print_bed.png"))
+            self.assertEqual(
+                Path(print_bed_cmds[0][-2]).resolve(),
+                (Path(tmp) / "previews" / "model_preview_print_bed.png").resolve(),
+            )
+            self.assertTrue((Path(tmp) / "previews" / "model_preview_iso.png").is_file())
             self.assertTrue((Path(tmp) / "history" / "iter_2" / "model_preview_iso.png").is_file())
 
     def test_export_auto_selects_print_bed(self) -> None:
