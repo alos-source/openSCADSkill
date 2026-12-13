@@ -50,8 +50,9 @@ Temporary debug file (must be removed after validation):
 
 - `models/<slug>/<agent>/debug.scad`
 
-Optional publishing file (generated on request or offered as the final step):
+Optional publishing & preset files (generated on request or offered as final steps):
 
+- `models/<slug>/<agent>/<slug>.json` — OpenSCAD Customizer `parameterSets` (e.g. a printer-fitted alternative when the default dimensions exceed the reference printer bed).
 - `models/<slug>/<agent>/<slug>_listing.md` — copy-paste-ready model description for MakerWorld, Printables, Thingiverse, and similar platforms.
 
 ## Header Requirements for model.scad
@@ -153,9 +154,10 @@ uv run python ai/shared/scripts/scad_cli.py doctor
 uv run python ai/shared/scripts/scad_cli.py render models/<slug>/<agent>/<slug>.scad --multiview --iteration 1
 uv run python ai/shared/scripts/scad_cli.py validate models/<slug>/<agent>/<slug>.scad
 uv run python ai/shared/scripts/scad_cli.py export models/<slug>/<agent>/<slug>.scad
+uv run python ai/shared/scripts/scad_cli.py slice models/<slug>/<agent>/<slug>.stl --check-supports --json
 ```
 
-*(The legacy PowerShell scripts `render-scad.ps1`, `validate-model.ps1`, and `export-stl.ps1` delegate to `scad_cli.py`.)*
+*(The `slice` command defaults to the reference Creality Ender-3 S1 Pro + PLA profile in `ai/shared/slicer/ender3_s1_pro_pla.ini` and reports estimated print time, filament weight/volume/cost, manifold status, support paths, and bed fit. Legacy PowerShell scripts `render-scad.ps1`, `validate-model.ps1`, and `export-stl.ps1` delegate to `scad_cli.py`.)*
 
 Fallback raw OpenSCAD paths:
 
@@ -221,6 +223,15 @@ openscad -D 'part="print_bed"' --export-format binstl -o models/<slug>/<agent>/<
 6. **Fully Open Channels**: Through-holes, punch channels, and slots pass completely through from $Z = -0.1$ to $Z = h + 0.1$.
 7. **Clean Debug View**: No unintended hidden intersections or Z-fighting in debug renders.
 8. **Manifold STL Export**: STL export succeeds without geometry or manifold errors.
+
+## Post-Export Verification & Optional Printer-Fit Loop
+
+Before declaring a model finished, run the closed-loop check on the exported STL:
+
+1. **Validate & Export**: `scad_cli.py validate` (`--hardwarnings`) and `scad_cli.py export`.
+2. **Empirical Slice Check**: `scad_cli.py slice <slug>.stl --check-supports --json` against the reference profile (`ai/shared/slicer/ender3_s1_pro_pla.ini`, or `--profile <path.ini>`).
+3. **Iterate on Failure**: If `manifold != true`, `min_z_mm != 0.0`, or unwanted supports are detected, update `<slug>.scad`, re-render with an incremented `--iteration`, re-export, and re-slice until all geometry gates pass.
+4. **Optional Printer-Fit Alternative (`fits_bed == false`)**: When the requested dimensions exceed `printer_bed_mm`, report the overflow without silently shrinking the primary model, and offer (or generate if requested) a fitted Customizer preset in `<slug>.json` (`fileFormatVersion: "1"`). Export via `scad_cli.py export <slug>.scad -P <preset> -o <slug>_<printer>.stl` and re-slice to verify `fits_bed == true`.
 
 ## Optional Platform Listing (`<slug>_listing.md`)
 

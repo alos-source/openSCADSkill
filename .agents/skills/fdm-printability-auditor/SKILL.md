@@ -83,7 +83,12 @@ To verify hidden internal geometries and clearances before export:
 
 ## 🔪 Slicer CLI / API Automated Evaluation
 
-When a 3D slicer (PrusaSlicer, OrcaSlicer, Bambu Studio, or CuraEngine) is installed on the system, the auditor can invoke headless CLI slicing on `model.stl` to extract empirical printability metrics:
+When a 3D slicer (PrusaSlicer, OrcaSlicer, Bambu Studio, or CuraEngine) is installed on the system, the auditor can invoke headless CLI slicing on `<slug>.stl` to extract empirical printability metrics:
+
+- **Preferred Cross-Platform Command** *(uses the reference Creality Ender-3 S1 Pro PLA profile `ai/shared/slicer/ender3_s1_pro_pla.ini` by default, returns structured JSON, checks 220×220×270 mm bed fit, and cleans up temp G-code)*:
+  ```bash
+  uv run python ai/shared/scripts/scad_cli.py slice models/<slug>/<agent>/<slug>.stl --check-supports --json
+  ```
 
 ### 1. Universal Slicer CLI Resolution & Commands
 

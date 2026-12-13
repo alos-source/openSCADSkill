@@ -31,16 +31,18 @@ This workflow is a simple, repeatable process for creating printable OpenSCAD mo
 - Old iteration previews are automatically preserved under `history/iter_<N>/` while root preview images update to the latest state.
 - Prefer small, focused improvements over large rewrites.
 
-## 6. Validate for print readiness
-- Check for overhangs, weak geometry, and obvious mesh issues.
-- Make sure the model is manifold and practical to print.
-- Only consider it ready once the previews look correct.
+## 6. Validate & Verify Print Readiness (Verification Loop)
+- Run `scad_cli.py validate` (`--hardwarnings`), export `<slug>.stl`, and run `scad_cli.py slice <slug>.stl --check-supports --json` against the reference printer profile (`ai/shared/slicer/ender3_s1_pro_pla.ini` or `--profile <path.ini>`).
+- Verify all four gates: `manifold == true`, `min_z_mm == 0.0`, `support_required == false`, and `fits_bed`.
+- If any geometry gate fails, fix `<slug>.scad`, re-render (`--iteration <N+1>`), re-export, and re-slice until clean.
+- **Optional Printer Fit**: If `fits_bed == false`, keep the user's requested dimensions intact, report the bed-size overflow, and offer (or generate when requested) a printer-fitted OpenSCAD parameterSet in `<slug>.json`, exporting and slicing `<slug>_<printer>.stl` with `-P <preset>` to verify `fits_bed == true`.
 
 ## 7. Export and document
 - Export the final model to binary STL (`--export-format binstl` or `ai/shared/scripts/export-stl.ps1`) when the design is stable.
 - Save the final artifacts in `models/<slug>/<agent>/`:
   - `<slug>.scad`
   - `<slug>.stl`
+  - `<slug>.json` *(optional — OpenSCAD Customizer parameterSets, e.g. printer-fit alternative)*
   - `<slug>_spec.md`
   - `<slug>_log.json`
   - `<slug>_listing.md` *(optional — platform publishing description for MakerWorld, Printables, Thingiverse, etc.)*

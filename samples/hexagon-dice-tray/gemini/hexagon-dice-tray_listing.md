@@ -22,17 +22,19 @@ Roll with confidence and keep every D20 on the table! This **regular hexagonal d
 
 ---
 
-## Dimensions
-| Dimension | Value |
-| :--- | :--- |
-| Outer Flat-to-Flat Width | 210.0 mm |
-| Outer Point-to-Point Width | 242.5 mm |
-| Overall Height | 30.0 mm |
-| Wall Thickness (Perpendicular) | 4.5 mm |
-| Wall Angle from Floor | 105° (15° outward flare) |
-| Floor-to-Wall Fillet Radius | 5.0 mm |
-| Top Rim Chamfer | 1.5 mm (45°, inner & outer) |
-| Recessed Floor Pocket | 180.4 mm F2F × 3.0 mm deep (2.0 mm solid base below) |
+## Dimensions & Included Presets (`model.json`)
+| Dimension | `Ender3_S1_Pro_185mm` (220×220 Beds) | `Standard_210mm` (256×256+ Beds) |
+| :--- | :--- | :--- |
+| Outer Flat-to-Flat Width | 185.0 mm | 210.0 mm |
+| Outer Point-to-Point Width | 213.6 mm | 242.5 mm |
+| Overall Height | 30.0 mm | 30.0 mm |
+| Wall Thickness (Perpendicular) | 4.5 mm | 4.5 mm |
+| Wall Angle from Floor | 105° (15° outward flare) | 105° (15° outward flare) |
+| Floor-to-Wall Fillet Radius | 5.0 mm | 5.0 mm |
+| Top Rim Chamfer | 1.5 mm (45°, inner & outer) | 1.5 mm (45°, inner & outer) |
+| Recessed Floor Pocket (3.0 mm deep) | 155.4 mm F2F (`89.7 mm` side) | 180.4 mm F2F (`104.2 mm` side) |
+
+*(Also includes a lower-profile `Version180mm` preset at `180 mm` F2F × `25 mm` height for compact prints.)*
 
 ---
 
@@ -57,15 +59,17 @@ The included `.scad` file is fully parametric and works directly in **OpenSCAD C
 - **Layer Height**: `0.20 mm` (or `0.16 mm` for an even smoother 5 mm fillet transition)
 - **Walls / Perimeters**: `3–4`
 - **Infill**: `15%–20%` (Gyroid or Grid)
-- **Estimated Filament**: ~`110 cm³` (~`136 g` PLA)
-- **Build Plate Note**: The default 210 mm tray measures `242.5 × 210.0 mm`. It fits `256 × 256 mm` beds (Bambu Lab P1/X1/A1, etc.) with skirt enabled, and `250 × 210 mm` beds (Prusa MK3/MK4) with skirt disabled. For smaller beds, reduce `outer_flat_to_flat` in the `.scad` file.
+- **Estimated Filament & Print Time (Creality Ender-3 S1 Pro, 0.20 mm PLA, 3 walls, 15% gyroid)**:
+  - **`Ender3_S1_Pro_185mm` (`213.6 × 185 mm`)**: ~**`117 g`** (`94.6 cm³`) · ~**`9h 13m`** · Fits natively on `220 × 220 mm` beds!
+  - **`Standard_210mm` (`242.5 × 210 mm`)**: ~**`144 g`** (`115.9 cm³`) · ~**`11h 14m`** · Requires `256 × 256 mm`+ beds (or `250 × 210 mm` without skirt).
+- **Build Plate Note**: Use the `Ender3_S1_Pro_185mm` (or `Version180mm`) preset in `model.json` for standard `220 × 220 mm` printers, or reduce `outer_flat_to_flat` to `155 mm` for `180 × 180 mm` mini beds.
 
 ---
 
 ## Adding the Cardboard / Felt Floor Insert
-1. Cut a regular hexagon from **3.0 mm single-wall corrugated cardboard** (or optionally glue felt/craft foam onto thinner cardboard to total ~3.0 mm):
-   - **Recommended cut size** *(~0.8 mm drop-in clearance)*: **179.6 mm flat-to-flat** (**103.7 mm side length**).
-   - *(Exact pocket interior is 180.4 mm flat-to-flat / 104.2 mm side length.)*
+1. Cut a regular hexagon from **3.0 mm single-wall corrugated cardboard** (or optionally glue felt/craft foam onto thinner cardboard to total ~3.0 mm) with ~`0.8 mm` drop-in clearance:
+   - **`Ender3_S1_Pro_185mm` preset**: **154.6 mm flat-to-flat** (**89.3 mm side length**) *(exact pocket: 155.4 mm F2F / 89.7 mm side)*.
+   - **`Standard_210mm` preset**: **179.6 mm flat-to-flat** (**103.7 mm side length**) *(exact pocket: 180.4 mm F2F / 104.2 mm side)*.
 2. Test-fit dry into the recessed pocket—the top surface will sit flush with the start of the 5 mm fillet.
 3. Optional: secure with a few strips of double-sided tape or PVA craft glue (or leave removable so you can swap liners anytime).
 

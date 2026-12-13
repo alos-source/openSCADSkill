@@ -1,0 +1,47 @@
+{
+    "parameterSets": {
+        "Standard_210mm": {
+            "base_thick": "3.5",
+            "bottom_chamfer": "0.6",
+            "floor_fillet_r": "5",
+            "include_lining_recess": "true",
+            "lining_recess_depth": "3",
+            "min_solid_base": "2",
+            "outer_flat_to_flat": "210",
+            "part": "all",
+            "rim_chamfer": "1.5",
+            "total_height": "30",
+            "wall_angle_from_floor": "105",
+            "wall_thick": "4.5"
+        },
+        "Ender3_S1_Pro_185mm": {
+            "base_thick": "3.5",
+            "bottom_chamfer": "0.6",
+            "floor_fillet_r": "5",
+            "include_lining_recess": "true",
+            "lining_recess_depth": "3",
+            "min_solid_base": "2",
+            "outer_flat_to_flat": "185",
+            "part": "all",
+            "rim_chamfer": "1.5",
+            "total_height": "30",
+            "wall_angle_from_floor": "105",
+            "wall_thick": "4.5"
+        },
+        "Version180mm": {
+            "base_thick": "3.5",
+            "bottom_chamfer": "0.6",
+            "floor_fillet_r": "5",
+            "include_lining_recess": "true",
+            "lining_recess_depth": "3",
+            "min_solid_base": "2",
+            "outer_flat_to_flat": "180",
+            "part": "all",
+            "rim_chamfer": "1.5",
+            "total_height": "25",
+            "wall_angle_from_floor": "105",
+            "wall_thick": "4.5"
+        }
+    },
+    "fileFormatVersion": "1"
+}

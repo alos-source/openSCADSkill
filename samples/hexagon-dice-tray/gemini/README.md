@@ -22,19 +22,32 @@ A 3D-printable, monolithic regular hexagonal dice tray designed in OpenSCAD. Eng
 
 ---
 
-## 📊 Empirical PrusaSlicer Metrics
+## 📊 Empirical PrusaSlicer Metrics (Creality Ender-3 S1 Pro · PLA)
 
-Sliced using **PrusaSlicer 2.9.6** CLI (`0.20 mm` layer height, `3` perimeters, `15%` infill, `256 × 256 mm` bed):
+Sliced using **PrusaSlicer 2.9.6** CLI with `ai/shared/slicer/ender3_s1_pro_pla.ini` (`0.20 mm` layer height, `3` perimeters, `15%` gyroid infill, `1.24 g/cm³` PLA, `220 × 220 × 270 mm` bed):
 
-| Metric | Empirical Value |
-| :--- | :--- |
-| **Geometry Status** | 100% Manifold (`manifold = yes`, `432` facets, `1` part) |
-| **Outer Dimensions (X × Y × Z)** | **242.49 mm × 210.00 mm × 30.00 mm** (`210.00 mm` exact flat-to-flat) |
-| **Base Bed Contact (Flat-to-Flat)** | **193.85 mm** (`Z_min = 0.000 mm`) |
-| **Cardboard Floor Pocket** | **180.42 mm F2F × 3.00 mm deep** (`2.00 mm` solid plastic base underneath) |
-| **Estimated Print Time** | **11h 17m 12s** *(generic CLI default speed profile)* |
-| **Filament Consumption** | **109.38 cm³** (`45.48 m`, ~`136 g` PLA) |
-| **Support Requirements** | **0.00 mm³ (`support_material = 0`, 100% support-free)** |
+| Metric | `Ender3_S1_Pro_185mm` (Fits 220×220 Bed) | `Standard_210mm` (256×256+ Bed) |
+| :--- | :--- | :--- |
+| **Geometry Status** | 100% Manifold (`432` facets, `1` part) | 100% Manifold (`432` facets, `1` part) |
+| **Outer Dimensions (X × Y × Z)** | **213.62 × 185.00 × 30.00 mm** | **242.49 × 210.00 × 30.00 mm** |
+| **Fits Ender-3 S1 Pro (220×220)** | **YES** (`168.85 mm` F2F bed contact) | NO (exceeds 220 mm X-axis) |
+| **Cardboard Floor Pocket (3.0 mm deep)** | **155.42 mm F2F** (`89.73 mm` side) | **180.42 mm F2F** (`104.16 mm` side) |
+| **Estimated Print Time** | **9h 12m 46s** | **11h 14m 4s** *(virtual bed)* |
+| **Filament Consumption (PLA)** | **117.28 g** (`94.58 cm³`, `39.32 m`) | **143.65 g** (`115.85 cm³`, `48.16 m`) |
+| **Estimated Filament Cost (20/kg)** | **2.35** | **2.87** |
+| **Support Requirements** | **0.00 mm³ (100% Support-Free)** | **0.00 mm³ (100% Support-Free)** |
+
+---
+
+## 🎛️ OpenSCAD Parameter Sets (`model.json`)
+
+Load `model.scad` in OpenSCAD (with `model.json` in the same folder) and pick a preset in the Customizer dropdown:
+
+| Preset Name | Outer F2F × Height | Point-to-Point X | Cardboard Cut (F2F / Side) | Target Printer Bed |
+| :--- | :--- | :--- | :--- | :--- |
+| `Ender3_S1_Pro_185mm` | `185 × 30 mm` | `213.6 mm` | `154.6 mm` / `89.3 mm` | **220 × 220 mm** (Ender-3 S1 Pro, etc.) |
+| `Version180mm` | `180 × 25 mm` | `207.8 mm` | `150.9 mm` / `87.1 mm` | **220 × 220 mm** (lower-profile alternative) |
+| `Standard_210mm` | `210 × 30 mm` | `242.5 mm` | `179.6 mm` / `103.7 mm` | **256 × 256 mm** (or 250×210 without skirt) |
 
 ---
 
@@ -74,8 +87,11 @@ All parameters are customizable via the OpenSCAD Customizer:
 
 ## 📁 Generated Files
 
-- **Source Code**: [model.scad](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model.scad)
-- **Printable STL**: [model.stl](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model.stl)
+- **Printable STL (Ender-3 S1 Pro 185 mm)**: [model_ender3_s1_pro.stl](model_ender3_s1_pro.stl)
+- **Parameter Sets**: [model.json](model.json)
+- **Platform Listing**: [hexagon-dice-tray_listing.md](hexagon-dice-tray_listing.md)
+- **Source Code**: [model.scad](model.scad)
+- **Printable STL (Standard 210 mm)**: [model.stl](model.stl)
 - **Sliced G-code**: [model.gcode](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model.gcode)
 - **Specification**: [requirements.md](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/requirements.md)
 - **Validation Checklist**: [model_validation.txt](file:///c:/Users/alexa/SynologyDrive/Dokumente/Projekte/Skripte/openScadSkill/GithubRepo/models/hexagon-dice-tray/gemini/model_validation.txt)

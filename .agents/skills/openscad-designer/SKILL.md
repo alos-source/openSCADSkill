@@ -47,6 +47,7 @@ When the user requests a 3D model:
          └── <agent>/                      ← active agent output directory (e.g. gemini, copilot)
              ├── <slug>.scad
              ├── <slug>.stl
+             ├── <slug>.json               ← optional: OpenSCAD Customizer parameterSets (e.g. printer-fit preset)
              ├── <slug>_spec.md
              ├── <slug>_log.json
              ├── <slug>_listing.md         ← optional: MakerWorld / Printables / Thingiverse description
@@ -114,12 +115,25 @@ When the user requests a 3D model:
      uv run python ai/shared/scripts/scad_cli.py export models/<slug>/<agent>/<slug>.scad
      ```
 
-7. **PrusaSlicer CLI Empirical Validation**:
-   - Execute headless slicing on exported STL:
-     ```powershell
-     & "C:\Program Files\Tools\PrusaSlicer\prusa-slicer-console.exe" --export-gcode --info models/<slug>/<agent>/<slug>.stl
+7. **Post-Export Verification Loop & Optional Printer-Fit (`scad_cli.py slice`)**:
+   - Execute headless slicing via `scad_cli.py slice` (uses `ai/shared/slicer/ender3_s1_pro_pla.ini` by default for realistic Creality Ender-3 S1 Pro PLA print time, filament weight/cost, `220 × 220 × 270 mm` bed-fit check, and support verification; automatically cleans up temporary `.gcode`):
+     ```bash
+     uv run python ai/shared/scripts/scad_cli.py slice models/<slug>/<agent>/<slug>.stl --check-supports --json
      ```
-   - Parse `<slug>.gcode` for `estimated printing time`, `filament used [cm3]`, `support_material = 0`, and `manifold = yes`, then remove the temporary `<slug>.gcode` file.
+   - Pass `--profile <path.ini>` to override the reference printer/filament profile, or `--keep-gcode` to retain the generated G-code.
+   - **Verification Gate Loop** *(repeat Steps 4–7 until all geometry gates pass)*:
+     1. **Manifold**: `manifold == true` (`--hardwarnings` clean, non-empty STL).
+     2. **Bed Contact / Z-Bound**: `min_z_mm == 0.0` (100% flat on `Z = 0`, no negative-Z protrusion).
+     3. **Support-Free**: `support_required == false` (if unexpected supports appear on overhangs > 45°, adjust geometry with 45° chamfers or part inversion, increment `--iteration`, re-render, re-export, and re-slice).
+     4. **Printer Bed Fit (`fits_bed`)**: Check `bounding_box_mm` against `printer_bed_mm`.
+   - **Optional Printer-Fit ParameterSet (when `fits_bed == false`)**:
+     - Do **not** silently alter the user's requested primary dimensions. Report the exact overflow (`bounding_box_mm` vs. `printer_bed_mm`) and **offer** (or create immediately if the user requested printer fitting) a printer-fitted alternative as an OpenSCAD Customizer parameterSet in `models/<slug>/<agent>/<slug>.json` (preserving the requested dimensions as `Standard_*` alongside e.g. `Ender3_S1_Pro_*`).
+     - Export and verify the printer-fitted variant cleanly:
+       ```bash
+       uv run python ai/shared/scripts/scad_cli.py export models/<slug>/<agent>/<slug>.scad -P <preset_name> -o models/<slug>/<agent>/<slug>_<printer>.stl
+       uv run python ai/shared/scripts/scad_cli.py slice models/<slug>/<agent>/<slug>_<printer>.stl --check-supports --json
+       ```
+     - Confirm `fits_bed == true`, `manifold == true`, and record both sets of print time / filament metrics in `<slug>_log.json`, `README.md`, and `<slug>_listing.md`.
 
 8. **Documentation & Logging**:
    - **`<slug>_log.json`**: Record prompt, execution time, iterations, and `"slicer_metrics"` object.

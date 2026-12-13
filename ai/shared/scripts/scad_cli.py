@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -17,6 +18,7 @@ from typing import Sequence
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SHARED_SCAD_LIB = REPO_ROOT / "ai" / "shared" / "scad" / "lib"
+DEFAULT_SLICER_PROFILE = REPO_ROOT / "ai" / "shared" / "slicer" / "ender3_s1_pro_pla.ini"
 
 WINDOWS_OPENSCAD_CANDIDATES = (
     r"C:\Program Files\OpenSCAD\openscad.com",
@@ -268,9 +270,15 @@ def build_render_command(
     part: str | None = None,
     full_render: bool = False,
     hardwarnings: bool = False,
+    param_file: Path | None = None,
+    param_set: str | None = None,
 ) -> list[str]:
     """Construct the OpenSCAD CLI argument list for rendering a preview image."""
     cmd: list[str] = [str(openscad_bin), "--imgsize", parse_size(size)]
+    if param_file is not None:
+        cmd.extend(["-p", str(param_file)])
+    if param_set:
+        cmd.extend(["-P", param_set])
     if preset is not None:
         cmd.extend(["--camera", preset.camera])
         if preset.projection:
@@ -296,9 +304,15 @@ def build_export_command(
     export_format: str = "binstl",
     part: str | None = None,
     hardwarnings: bool = False,
+    param_file: Path | None = None,
+    param_set: str | None = None,
 ) -> list[str]:
     """Construct the OpenSCAD CLI argument list for STL export."""
     cmd: list[str] = [str(openscad_bin), "--export-format", export_format]
+    if param_file is not None:
+        cmd.extend(["-p", str(param_file)])
+    if param_set:
+        cmd.extend(["-P", param_set])
     if hardwarnings:
         cmd.append("--hardwarnings")
     if part:
@@ -379,11 +393,36 @@ def resolve_views(views_arg: str | None) -> list[CameraPreset]:
     return presets
 
 
+def _resolve_param_set(
+    input_file: Path,
+    param_file_arg: str | None,
+    param_set_arg: str | None,
+) -> tuple[Path | None, str | None]:
+    """Resolve optional OpenSCAD Customizer parameterSet file (-p) and preset (-P)."""
+    param_file: Path | None = None
+    if param_file_arg:
+        param_file = Path(param_file_arg).resolve()
+        if not param_file.is_file():
+            raise ScadRunnerError(f"Parameter file not found: {param_file}")
+    elif param_set_arg:
+        candidate = input_file.with_suffix(".json")
+        if not candidate.is_file():
+            raise ScadRunnerError(
+                f"Preset '{param_set_arg}' requested, but no companion JSON file found: {candidate}"
+            )
+        param_file = candidate
+    return param_file, param_set_arg
+
+
 def run_render(args: argparse.Namespace) -> dict[str, object]:
     """Execute the `render` subcommand and return a structured result payload."""
     input_file = Path(args.input_file).resolve()
     if not input_file.is_file():
         raise ScadRunnerError(f"Input file not found: {input_file}")
+
+    param_file, param_set = _resolve_param_set(
+        input_file, getattr(args, "param_file", None), getattr(args, "preset", None)
+    )
 
     source_file = input_file
     if args.highlight:
@@ -425,6 +464,8 @@ def run_render(args: argparse.Namespace) -> dict[str, object]:
                 part=part_value,
                 full_render=args.full_render,
                 hardwarnings=args.hardwarnings,
+                param_file=param_file,
+                param_set=param_set,
             )
             if not args.json:
                 print(f"Rendering ({preset.name}): {source_file} -> {dest}")
@@ -448,6 +489,8 @@ def run_render(args: argparse.Namespace) -> dict[str, object]:
             part=args.part,
             full_render=args.full_render,
             hardwarnings=args.hardwarnings,
+            param_file=param_file,
+            param_set=param_set,
         )
         if not args.json:
             print(f"Rendering: {source_file} -> {dest}")
@@ -476,6 +519,9 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
     if not input_file.is_file():
         raise ScadRunnerError(f"Input file not found: {input_file}")
 
+    param_file, param_set = _resolve_param_set(
+        input_file, getattr(args, "param_file", None), getattr(args, "preset", None)
+    )
     openscad_bin = find_openscad()
     env = build_openscad_env()
     dest = Path(args.output_file).resolve() if args.output_file else input_file.with_suffix(".stl")
@@ -492,6 +538,8 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
         export_format=args.format,
         part=part_value,
         hardwarnings=args.hardwarnings,
+        param_file=param_file,
+        param_set=param_set,
     )
     if not args.json:
         print(f"Exporting: {input_file} -> {dest}")
@@ -516,6 +564,9 @@ def run_validate(args: argparse.Namespace) -> dict[str, object]:
     if not input_file.is_file():
         raise ScadRunnerError(f"Input file not found: {input_file}")
 
+    param_file, param_set = _resolve_param_set(
+        input_file, getattr(args, "param_file", None), getattr(args, "preset", None)
+    )
     openscad_bin = find_openscad()
     env = build_openscad_env()
     part_value = args.part
@@ -531,6 +582,8 @@ def run_validate(args: argparse.Namespace) -> dict[str, object]:
             export_format="binstl",
             part=part_value,
             hardwarnings=True,
+            param_file=param_file,
+            param_set=param_set,
         )
         proc = invoke_openscad(cmd, env=env, needs_display=False)
         warnings = extract_openscad_warnings(proc.stderr)
@@ -568,6 +621,358 @@ def run_validate(args: argparse.Namespace) -> dict[str, object]:
         "checklist_path": str(checklist_path),
         "warnings": list(dict.fromkeys(warnings)),
     }
+
+
+def parse_bed_dimensions_from_ini(profile_path: Path | None) -> tuple[float, float, float]:
+    """Read (bed_x, bed_y, max_z) in mm from a PrusaSlicer .ini profile."""
+    bed_x, bed_y, max_z = 220.0, 220.0, 270.0
+    if profile_path is None or not profile_path.is_file():
+        return bed_x, bed_y, max_z
+
+    for raw_line in profile_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = (part.strip() for part in line.split("=", 1))
+        if key == "bed_shape":
+            xs: list[float] = []
+            ys: list[float] = []
+            for pair in value.split(","):
+                match = re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*[xX]\s*(-?\d+(?:\.\d+)?)\s*", pair)
+                if match:
+                    xs.append(float(match.group(1)))
+                    ys.append(float(match.group(2)))
+            if xs and ys:
+                width = max(xs) - min(xs)
+                depth = max(ys) - min(ys)
+                if width > 0 and depth > 0:
+                    bed_x, bed_y = width, depth
+        elif key == "max_print_height":
+            try:
+                parsed_z = float(value)
+                if parsed_z > 0:
+                    max_z = parsed_z
+            except ValueError:
+                pass
+    return bed_x, bed_y, max_z
+
+
+def parse_prusaslicer_info(stdout: str) -> dict[str, object]:
+    """Parse key-value geometry info emitted by `prusa-slicer-console --info`."""
+    raw: dict[str, str] = {}
+    for line in stdout.splitlines():
+        match = re.match(r"^\s*([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*$", line)
+        if match:
+            raw[match.group(1)] = match.group(2)
+
+    def _float(key: str) -> float | None:
+        if key not in raw:
+            return None
+        try:
+            return round(float(raw[key]), 2)
+        except ValueError:
+            return None
+
+    def _int(key: str) -> int | None:
+        if key not in raw:
+            return None
+        try:
+            return int(float(raw[key]))
+        except ValueError:
+            return None
+
+    manifold_val = raw.get("manifold", "").lower()
+    manifold: bool | None = None
+    if manifold_val in ("yes", "true", "1"):
+        manifold = True
+    elif manifold_val in ("no", "false", "0"):
+        manifold = False
+
+    volume_mm3 = _float("volume")
+    return {
+        "manifold": manifold,
+        "number_of_parts": _int("number_of_parts"),
+        "number_of_facets": _int("number_of_facets"),
+        "bounding_box_mm": {
+            "x": _float("size_x"),
+            "y": _float("size_y"),
+            "z": _float("size_z"),
+        },
+        "min_z_mm": _float("min_z"),
+        "model_volume_mm3": volume_mm3,
+        "model_volume_cm3": round(volume_mm3 / 1000.0, 2) if volume_mm3 is not None else None,
+    }
+
+
+def parse_duration_seconds(duration: str) -> int | None:
+    """Convert PrusaSlicer duration strings (e.g. '4h 12m 30s') into total seconds."""
+    if not duration:
+        return None
+    matches = re.findall(r"(\d+)\s*([dhms])", duration.lower())
+    if not matches:
+        return None
+    multipliers = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+    return sum(int(amount) * multipliers[unit] for amount, unit in matches)
+
+
+def parse_prusaslicer_gcode(gcode_path: Path) -> dict[str, object]:
+    """Extract print time, filament consumption, cost, and support metrics from G-code."""
+    slicer_engine: str | None = None
+    filament_mm: float | None = None
+    filament_cm3: float | None = None
+    filament_g: float | None = None
+    filament_cost: float | None = None
+    print_time: str | None = None
+    support_material_flag: int | None = None
+    support_extrusions = 0
+
+    with gcode_path.open("r", encoding="utf-8", errors="ignore") as handle:
+        for raw_line in handle:
+            if not raw_line.startswith(";"):
+                continue
+            line = raw_line.strip()
+            if slicer_engine is None and line.startswith("; generated by "):
+                match = re.match(r"^;\s*generated by\s+(.+?)\s+on\s+", line)
+                slicer_engine = match.group(1) if match else line.removeprefix("; generated by ").strip()
+            elif line.startswith(";TYPE:Support"):
+                support_extrusions += 1
+            elif line.startswith("; filament used [mm] ="):
+                try:
+                    filament_mm = round(float(line.split("=", 1)[1].strip().split(",")[0]), 2)
+                except ValueError:
+                    pass
+            elif line.startswith("; filament used [cm3] ="):
+                try:
+                    filament_cm3 = round(float(line.split("=", 1)[1].strip().split(",")[0]), 2)
+                except ValueError:
+                    pass
+            elif line.startswith("; filament used [g] =") or line.startswith("; total filament used [g] ="):
+                try:
+                    val = round(float(line.split("=", 1)[1].strip().split(",")[0]), 2)
+                    if val > 0 or filament_g is None:
+                        filament_g = val
+                except ValueError:
+                    pass
+            elif line.startswith("; filament cost =") or line.startswith("; total filament cost ="):
+                try:
+                    val = round(float(line.split("=", 1)[1].strip().split(",")[0]), 2)
+                    if val > 0 or filament_cost is None:
+                        filament_cost = val
+                except ValueError:
+                    pass
+            elif line.startswith("; estimated printing time (normal mode) ="):
+                print_time = line.split("=", 1)[1].strip()
+            elif print_time is None and line.startswith("; estimated printing time ="):
+                print_time = line.split("=", 1)[1].strip()
+            elif line.startswith("; support_material ="):
+                try:
+                    support_material_flag = int(line.split("=", 1)[1].strip())
+                except ValueError:
+                    pass
+
+    return {
+        "slicer_engine": slicer_engine or "PrusaSlicer",
+        "estimated_printing_time": print_time,
+        "estimated_printing_time_seconds": parse_duration_seconds(print_time or ""),
+        "filament_used_mm": filament_mm,
+        "filament_used_cm3": filament_cm3,
+        "filament_used_g": filament_g,
+        "filament_cost": filament_cost,
+        "support_material": support_material_flag,
+        "support_extrusions": support_extrusions,
+        "support_required": support_extrusions > 0,
+    }
+
+
+def build_slice_command(
+    slicer_bin: Path,
+    input_file: Path,
+    output_gcode: Path,
+    profile_path: Path | None = None,
+    bed_shape: str | None = None,
+    center: str | None = None,
+    layer_height: float | None = None,
+    fill_density: str | None = None,
+    perimeters: int | None = None,
+    filament_density: float | None = None,
+    filament_cost: float | None = None,
+    check_supports: bool = False,
+    disable_skirts: bool = False,
+) -> list[str]:
+    """Construct the PrusaSlicer CLI argument list for slicing an STL to G-code."""
+    cmd: list[str] = [str(slicer_bin)]
+    if profile_path is not None:
+        cmd.extend(["--load", str(profile_path)])
+    if bed_shape:
+        cmd.extend(["--bed-shape", bed_shape])
+    if center:
+        cmd.extend(["--center", center])
+    if layer_height is not None:
+        cmd.extend(["--layer-height", str(layer_height)])
+    if fill_density:
+        cmd.extend(["--fill-density", fill_density])
+    if perimeters is not None:
+        cmd.extend(["--perimeters", str(perimeters)])
+    if filament_density is not None:
+        cmd.extend(["--filament-density", str(filament_density)])
+    if filament_cost is not None:
+        cmd.extend(["--filament-cost", str(filament_cost)])
+    if disable_skirts:
+        cmd.extend(["--skirts", "0"])
+    if check_supports:
+        cmd.extend(["--support-material", "--support-material-auto"])
+    cmd.extend(["--export-gcode", "-o", str(output_gcode), str(input_file)])
+    return cmd
+
+
+def invoke_slicer(cmd: Sequence[str]) -> subprocess.CompletedProcess[str]:
+    """Execute a slicer CLI command and raise ScadRunnerError on failure."""
+    try:
+        proc = subprocess.run(
+            list(cmd),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+    except OSError as exc:
+        raise ScadRunnerError(f"Failed to launch slicer ({cmd[0]}): {exc}") from exc
+
+    if proc.returncode != 0:
+        details = (proc.stderr or proc.stdout or "").strip()
+        raise ScadRunnerError(
+            f"Slicer exited with code {proc.returncode}: {' '.join(cmd)}\n{details}"
+        )
+    return proc
+
+
+def run_slice(args: argparse.Namespace) -> dict[str, object]:
+    """Slice an STL with PrusaSlicer CLI to estimate print time, filament, and bed fit."""
+    input_file = Path(args.input_file).resolve()
+    if not input_file.is_file():
+        raise ScadRunnerError(f"Input STL file not found: {input_file}")
+
+    slicers = find_slicers()
+    prusa_bin_str = slicers.get("prusaslicer")
+    if not prusa_bin_str:
+        raise ScadRunnerError(
+            "PrusaSlicer CLI was not found on PATH or standard installation paths."
+        )
+    slicer_bin = Path(prusa_bin_str)
+
+    profile_path: Path | None = None
+    if args.profile:
+        profile_path = Path(args.profile).resolve()
+        if not profile_path.is_file():
+            raise ScadRunnerError(f"Slicer profile not found: {profile_path}")
+    elif DEFAULT_SLICER_PROFILE.is_file():
+        profile_path = DEFAULT_SLICER_PROFILE
+
+    bed_x, bed_y, max_z = parse_bed_dimensions_from_ini(profile_path)
+
+    # 1. Inspect mesh geometry (--info)
+    info_proc = invoke_slicer([str(slicer_bin), "--info", str(input_file)])
+    info_metrics = parse_prusaslicer_info(info_proc.stdout)
+    bbox = info_metrics["bounding_box_mm"]
+    size_x = bbox["x"] if isinstance(bbox, dict) else None
+    size_y = bbox["y"] if isinstance(bbox, dict) else None
+    size_z = bbox["z"] if isinstance(bbox, dict) else None
+
+    fits_bed = True
+    bed_warning: str | None = None
+    slice_bed_shape: str | None = None
+    slice_center = f"{bed_x / 2:.1f},{bed_y / 2:.1f}"
+    disable_skirts = False
+
+    if isinstance(size_x, (int, float)) and isinstance(size_y, (int, float)) and isinstance(size_z, (int, float)):
+        fits_normal = size_x <= bed_x and size_y <= bed_y and size_z <= max_z
+        fits_rotated = size_y <= bed_x and size_x <= bed_y and size_z <= max_z
+        fits_bed = fits_normal or fits_rotated
+        if not fits_bed:
+            bed_warning = (
+                f"Model ({size_x:.2f} x {size_y:.2f} x {size_z:.2f} mm) exceeds "
+                f"printer bed ({bed_x:.0f} x {bed_y:.0f} x {max_z:.0f} mm); "
+                "sliced with enlarged virtual bed for time/filament estimation."
+            )
+            virt_x = max(bed_x, float(math.ceil(size_x + 24)))
+            virt_y = max(bed_y, float(math.ceil(size_y + 24)))
+            slice_bed_shape = f"0x0,{virt_x:.0f}x0,{virt_x:.0f}x{virt_y:.0f},0x{virt_y:.0f}"
+            slice_center = f"{virt_x / 2:.1f},{virt_y / 2:.1f}"
+        elif not fits_normal and fits_rotated:
+            # Fits on bed when rotated 90 deg; enlarge virtual bed slightly so CLI can slice unrotated STL
+            virt_x = max(bed_x, float(math.ceil(size_x + 24)))
+            virt_y = max(bed_y, float(math.ceil(size_y + 24)))
+            slice_bed_shape = f"0x0,{virt_x:.0f}x0,{virt_x:.0f}x{virt_y:.0f},0x{virt_y:.0f}"
+            slice_center = f"{virt_x / 2:.1f},{virt_y / 2:.1f}"
+        elif size_x > bed_x - 10 or size_y > bed_y - 10:
+            disable_skirts = True
+
+    keep_gcode = bool(args.keep_gcode or args.output_file)
+    if args.output_file:
+        gcode_path = Path(args.output_file).resolve()
+        gcode_path.parent.mkdir(parents=True, exist_ok=True)
+        cleanup_dir: tempfile.TemporaryDirectory[str] | None = None
+    elif args.keep_gcode:
+        gcode_path = input_file.with_suffix(".gcode")
+        cleanup_dir = None
+    else:
+        cleanup_dir = tempfile.TemporaryDirectory(prefix="scad_slice_")
+        gcode_path = Path(cleanup_dir.name) / f"{input_file.stem}.gcode"
+
+    try:
+        cmd = build_slice_command(
+            slicer_bin=slicer_bin,
+            input_file=input_file,
+            output_gcode=gcode_path,
+            profile_path=profile_path,
+            bed_shape=slice_bed_shape,
+            center=slice_center,
+            layer_height=args.layer_height,
+            fill_density=args.infill,
+            perimeters=args.perimeters,
+            filament_density=args.filament_density,
+            filament_cost=args.filament_cost,
+            check_supports=args.check_supports,
+            disable_skirts=disable_skirts,
+        )
+        invoke_slicer(cmd)
+        if not gcode_path.is_file():
+            raise ScadRunnerError(
+                f"PrusaSlicer completed without writing G-code: {gcode_path}"
+            )
+        gcode_metrics = parse_prusaslicer_gcode(gcode_path)
+    finally:
+        if cleanup_dir is not None:
+            cleanup_dir.cleanup()
+
+    payload: dict[str, object] = {
+        "status": "ok",
+        "command": "slice",
+        "input": str(input_file),
+        "profile": str(profile_path) if profile_path else None,
+        "printer_bed_mm": {"x": bed_x, "y": bed_y, "z": max_z},
+        "fits_bed": fits_bed,
+        "bed_warning": bed_warning,
+        "gcode_path": str(gcode_path) if keep_gcode else None,
+        **info_metrics,
+        **gcode_metrics,
+    }
+
+    if not args.json:
+        print(f"Slicer: {payload['slicer_engine']} (Profile: {profile_path.name if profile_path else 'default'})")
+        print(f"Manifold: {'yes' if payload['manifold'] else 'no'} | Parts: {payload['number_of_parts']} | Facets: {payload['number_of_facets']}")
+        print(f"Bounding Box: {size_x} x {size_y} x {size_z} mm | Fits Bed ({bed_x:.0f}x{bed_y:.0f}x{max_z:.0f} mm): {'YES' if fits_bed else 'NO'}")
+        if bed_warning:
+            print(f"Warning: {bed_warning}")
+        print(f"Estimated Print Time: {payload['estimated_printing_time']}")
+        print(
+            f"Filament Used: {payload['filament_used_g']} g | "
+            f"{payload['filament_used_cm3']} cm3 | "
+            f"{payload['filament_used_mm']} mm | Est. Cost: {payload['filament_cost']}"
+        )
+        print(f"Supports Required: {'YES' if payload['support_required'] else 'NO'} (support_extrusions={payload['support_extrusions']})")
+
+    return payload
 
 
 def run_doctor(_args: argparse.Namespace) -> dict[str, object]:
@@ -629,6 +1034,8 @@ def build_parser() -> argparse.ArgumentParser:
     render_p.add_argument("--multiview", action="store_true", help="Render iso, side, top, bottom, and print_bed views.")
     render_p.add_argument("--views", help="Comma-separated subset of views for --multiview.")
     render_p.add_argument("--part", help="Explicitly set OpenSCAD `part` variable via -D.")
+    render_p.add_argument("-p", "--param-file", dest="param_file", help="Path to OpenSCAD Customizer .json parameterSet file.")
+    render_p.add_argument("-P", "--preset", dest="preset", help="Preset name inside the Customizer .json file.")
     render_p.add_argument("--iteration", type=int, default=0, help="Archive renders to history/iter_<N>/.")
     render_p.add_argument("--render", dest="full_render", action="store_true", help="Use full CGAL --render.")
     render_p.add_argument("--highlight", action="store_true", help="Render companion <stem>.highlight.scad file.")
@@ -642,6 +1049,8 @@ def build_parser() -> argparse.ArgumentParser:
     export_p.add_argument("-o", "--output", dest="output_file", help="Output STL path.")
     export_p.add_argument("--format", default="binstl", choices=("binstl", "asciistl"), help="STL output format.")
     export_p.add_argument("--part", help="Explicitly set OpenSCAD `part` variable via -D.")
+    export_p.add_argument("-p", "--param-file", dest="param_file", help="Path to OpenSCAD Customizer .json parameterSet file.")
+    export_p.add_argument("-P", "--preset", dest="preset", help="Preset name inside the Customizer .json file.")
     export_p.add_argument("--no-auto-part", action="store_true", help="Do not auto-select part='print_bed'.")
     export_p.add_argument("--hardwarnings", action="store_true", help="Fail on OpenSCAD warnings.")
     export_p.add_argument("--json", action="store_true", help="Print machine-readable JSON output.")
@@ -651,8 +1060,28 @@ def build_parser() -> argparse.ArgumentParser:
     val_p = subparsers.add_parser("validate", help="Compile-check .scad with --hardwarnings and write checklist.")
     val_p.add_argument("input_file", help="Path to input .scad file.")
     val_p.add_argument("--part", help="Explicitly set OpenSCAD `part` variable via -D.")
+    val_p.add_argument("-p", "--param-file", dest="param_file", help="Path to OpenSCAD Customizer .json parameterSet file.")
+    val_p.add_argument("-P", "--preset", dest="preset", help="Preset name inside the Customizer .json file.")
     val_p.add_argument("--json", action="store_true", help="Print machine-readable JSON output.")
     val_p.set_defaults(func=run_validate)
+
+    # slice
+    slice_p = subparsers.add_parser(
+        "slice",
+        help="Slice an STL with PrusaSlicer CLI to estimate print time, filament weight/cost, and bed fit.",
+    )
+    slice_p.add_argument("input_file", help="Path to input .stl file.")
+    slice_p.add_argument("--profile", help="Path to PrusaSlicer .ini config (default: Ender-3 S1 Pro PLA profile).")
+    slice_p.add_argument("--layer-height", type=float, help="Override layer height in mm (e.g. 0.2).")
+    slice_p.add_argument("--infill", help="Override fill density (e.g. 15%%).")
+    slice_p.add_argument("--perimeters", type=int, help="Override wall perimeter count (e.g. 3).")
+    slice_p.add_argument("--filament-density", type=float, help="Override filament density in g/cm3 (PLA=1.24).")
+    slice_p.add_argument("--filament-cost", type=float, help="Override filament cost per kg.")
+    slice_p.add_argument("--check-supports", action="store_true", help="Enable auto-supports to empirically verify 0 support paths.")
+    slice_p.add_argument("--keep-gcode", action="store_true", help="Keep generated .gcode next to STL.")
+    slice_p.add_argument("-o", "--output", dest="output_file", help="Explicit output .gcode path (implies keeping G-code).")
+    slice_p.add_argument("--json", action="store_true", help="Print machine-readable JSON output.")
+    slice_p.set_defaults(func=run_slice)
 
     # doctor
     doc_p = subparsers.add_parser("doctor", help="Inspect local OpenSCAD, library, and slicer setup.")
