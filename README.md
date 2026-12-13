@@ -13,66 +13,110 @@ An agent-driven skill suite for **OpenSCAD** parametric 3D model generation, FDM
 
 ---
 
-## Agent Workflow Architecture
+## 🎯 Use Cases
+
+**Ideal for:**
+- Parametric electronics enclosures, project housings, and custom brackets
+- Functional mechanical parts with specified tolerances, snap fits, and clearances
+- Automated, closed-loop 3D model generation and CLI rendering pipelines
+
+**Not intended for:**
+- Sculpted or organic 3D shapes (sculpting mesh modeling)
+- High-polygon mesh repair, topology retopology, or raw character modeling
+
+---
+
+## 🔄 Agent Workflow Architecture
+
+The agent operates in a spec-driven, closed-loop multi-modal feedback cycle:
 
 ```mermaid
 graph TD
-    A["User Prompt"] --> B["/openscad-designer (Vanilla / BOSL2 / Enclosure)"]
-    B --> C["Parametric .scad Code"]
-    C --> D["/preview-scad (Headless OpenSCAD CLI)"]
-    D --> E["Multi-Angle PNG Renders (Iso, Top, Side)"]
-    E --> F["/fdm-printability-auditor + Vision Inspection"]
-    C --> F
-    F --> G{"Printable & Dimensionally Sound?"}
-    G -- "No (Refactor)" --> B
-    G -- "Yes" --> H["/export-stl + Slicer CLI"]
-    H --> I["Binary .stl & Slicer Metrics"]
+    A["User Prompt"] --> B["Spec Review Gate (spec.md)"]
+    B --> C["/openscad-designer (Parametric .scad)"]
+    C --> D["scad_cli.py render (previews/*.png)"]
+    D --> E["/fdm-printability-auditor + Vision Inspection"]
+    C --> E
+    E --> F{"Printable & Visually Sound?"}
+    F -- "No (Iterate)" --> C
+    F -- "Yes" --> G["scad_cli.py validate & export (.stl)"]
+    G --> H["scad_cli.py slice (Manifold, Supports, Time, Filament & Bed Fit)"]
+    H --> I{"Fits Reference Printer Bed?"}
+    I -- "No (Optional)" --> J["Generate Printer-Fit parameterSet (.json) & Re-Slice"]
+    I -- "Yes" --> K["README, Log & Optional Platform Listing (.md)"]
+    J --> K
 ```
 
 ---
 
-## Quickstart
+## ⚡ Quickstart
 
-### 1. Installation
+### 1. Setup
 
-Copy the `.agents/` and `ai/` directories into your workspace root:
+Choose how you want to run the skill suite:
 
-```bash
-# PowerShell / Bash
-cp -r .agents/ ai/ /path/to/your/workspace/
-```
+- **Option A (Standalone Workspace):** Clone this repository and open the folder in **Google Antigravity IDE**.
+  ```bash
+  git clone https://github.com/alos-source/openSCADSkill.git
+  ```
+- **Option B (Add to Existing Project):** Copy the `.agents/` and `ai/` directories into your current workspace root:
+  ```bash
+  # PowerShell / Bash
+  cp -r .agents/ ai/ /path/to/your/workspace/
+  ```
 
 ### 2. Prerequisites
 
 - **OpenSCAD 2021.01+** on PATH or configured via `OPENSCAD_PATH` (e.g. `C:\Program Files\OpenSCAD\openscad.com`).
-- **BOSL2 Library** *(Required for BOSL2 models)*: The agent automatically detects if BOSL2 is missing and offers to clone it for you on demand. Alternatively, install it manually:
+- **[`uv`](https://docs.astral.sh/uv/)** for running the cross-platform Python CLI (`ai/shared/scripts/scad_cli.py`) and unit tests.
+- **BOSL2 Library** *(Required for BOSL2 models)*: The agent automatically detects if BOSL2 is missing in your OpenSCAD libraries directory and offers to clone it on demand. Alternatively, install it manually:
   ```bash
   # Windows (PowerShell)
   git clone https://github.com/BelfrySCAD/BOSL2.git "$HOME\Documents\OpenSCAD\libraries\BOSL2"
   ```
-- *(Optional)* **PrusaSlicer CLI** or **OrcaSlicer CLI** for automated print time & filament consumption metrics.
+- *(Optional, Recommended)* **PrusaSlicer CLI** (`prusa-slicer-console`) for automated print time, filament weight/cost, support detection, and printer bed-fit verification. Ships with a ready-to-use **Creality Ender-3 S1 Pro + PLA** reference profile (`ai/shared/slicer/ender3_s1_pro_pla.ini`), overridable via `--profile <your.ini>`.
 
-### 3. Example Prompts
+### 3. Example Prompts & CLI Usage
 
-Run prompts directly in your agent interface:
+Run prompts directly in your agent interface (Google Antigravity IDE or GitHub Copilot):
 
 ```bash
-# Core Workflow: Generate a snap-fit soap holder with vanilla OpenSCAD
+# Core Workflow: Spec review -> parametric SCAD -> renders -> STL -> slicer verification -> optional listing
 /openscad-designer Create a 2-part self-draining soap holder with snap fits
 
 # Inspect multi-view renders of an existing model
-/preview-scad models/soap-holder/model.scad
+/preview-scad models/soap-holder/gemini/soap-holder.scad
 
 # Audit FDM printability & overhangs
-/fdm-printability-auditor models/soap-holder/model.scad
+/fdm-printability-auditor models/soap-holder/gemini/soap-holder.scad
 
 # (Experimental) Generate rounded enclosure with BOSL2 attachments
 # /openscad-bosl2-designer Create a parametric junction box with rounded corners and M3 screw bosses
 ```
 
+Or invoke the cross-platform runner directly from the terminal:
+
+```bash
+# Verify OpenSCAD, libraries, and slicer installation
+uv run python ai/shared/scripts/scad_cli.py doctor
+
+# Render multi-view previews into previews/ and archive to history/iter_1/
+uv run python ai/shared/scripts/scad_cli.py render models/<slug>/<agent>/<slug>.scad --multiview --iteration 1
+
+# Compile-check (--hardwarnings) and export binary STL (supports OpenSCAD Customizer presets via -P)
+uv run python ai/shared/scripts/scad_cli.py validate models/<slug>/<agent>/<slug>.scad
+uv run python ai/shared/scripts/scad_cli.py export models/<slug>/<agent>/<slug>.scad [-P <preset_name>]
+
+# Estimate print time, filament weight/cost, supports & bed fit (default: Ender-3 S1 Pro · PLA)
+uv run python ai/shared/scripts/scad_cli.py slice models/<slug>/<agent>/<slug>.stl --check-supports --json
+
+# Run CLI unit tests
+uv run python -m unittest discover -s tests -v
+```
+
 ---
 
-## Available Skills
+## 🧩 Available Skills
 
 ### Core Skills (Shipped in Main Repository)
 
@@ -99,7 +143,7 @@ Run prompts directly in your agent interface:
 
 ---
 
-## Featured Model Showcase
+## 📦 Featured Model Showcase
 
 This repository includes tracked reference models in [`samples/`](samples/):
 
@@ -110,7 +154,9 @@ This repository includes tracked reference models in [`samples/`](samples/):
 - 🎛️ **[35mm DIN-Rail Bracket](samples/din-rail-bracket)** — EN 50022 mounting clip with spring latch & screw holes
 - 📦 **[Wemos D1 LED Controller](samples/wemos-d1-led-controller)** — Microcontroller housing with snap-fit lid
 
-### 🛠️ Desk & Workshop Accessories
+### 🛠️ Desk, Gaming & Workshop Accessories
+- 🎲 **[Hexagon Dice Tray](samples/hexagon-dice-tray/gemini)** — 105° flared walls, 5 mm anti-catch fillet, 3 mm cardboard floor pocket, `Ender3_S1_Pro_185mm` parameterSet & MakerWorld/Printables listing
+- 🔽 **[Sorting Tray Corner Funnel](samples/sorting-tray-corner-funnel/gemini)** — Single-piece parts tray with integrated corner pouring spout, stacking step & Customizer presets
 - 🚪 **[WC Doorframe Sign](samples/wc-doorframe-sign)** — Dual-color door sign with chamfered frame mounting
 - 🗃️ **[Gridfinity SD & USB Bin](samples/gridfinity-sd-usb-bin)** — Modular Gridfinity tray with SD card & USB slots
 - 🐝 **[Honeycomb Wall Panel](samples/honeycomb-wall-panel)** — Interlocking hex grid with countersunk screw holes
@@ -121,27 +167,16 @@ This repository includes tracked reference models in [`samples/`](samples/):
 
 ---
 
-## Features
-
-- **Parametric Generation**: Code-first OpenSCAD modeling with customizable parameters.
-- **BOSL2 & jl_scad Integration**: Native support for modern OpenSCAD library features (anchors, rounded edges, PCB bosses).
-- **FDM Printability Validation**: Automated checks for overhangs, thin walls, bridge spans, and clearances.
-- **Headless Preview Rendering**: Automatic camera positioning and offscreen PNG generation via OpenSCAD CLI.
-- **Slicer Metric Extraction**: Optional slicer CLI parsing for exact print duration and filament usage (grams / meters).
-- **Metadata Logging**: Full tracking of generated model parameters and audit results in `model_log.json`.
-
----
-
-## Repository Structure
+## 📁 Repository Structure
 
 ```
 openSCADSkill/
 ├── .agents/
 │   ├── AGENTS.md
 │   └── skills/
-│       ├── openscad-designer/          # Core: Vanilla OpenSCAD CAD generation
+│       ├── openscad-designer/          # Core: Spec gate, parametric SCAD, verification & optional listing
 │       ├── preview-scad/               # Core: Headless CLI multi-angle rendering
-│       ├── fdm-printability-auditor/   # Core: FDM printability validation
+│       ├── fdm-printability-auditor/   # Core: FDM printability validation & slicer checks
 │       ├── export-stl/                 # Core: Binary STL export & slicer metrics
 │       ├── validate-model/             # Core: Geometry & parameter auditor
 │       ├── openscad-bosl2-designer/    # [Experimental] BOSL2 anchor & attachments
@@ -149,41 +184,36 @@ openSCADSkill/
 │       ├── stl-to-openscad/            # [Experimental] STL mesh re-import
 │       ├── gh-issue-model-bot/         # [Experimental] Issue-driven model bot
 │       └── reference-benchmark-analyst/# [Experimental] External CAD benchmark tool
+├── .github/
+│   └── agents/
+│       └── openscad-designer.agent.md  # GitHub Copilot agent (delegates to shared skill)
 ├── ai/
 │   └── shared/
-│       ├── instructions/
-│       └── scripts/
+│       ├── instructions/               # Shared workflow rules & hardware/tolerance libraries
+│       ├── scad/lib/                   # Reusable OpenSCAD modules (boards, connectors, fasteners)
+│       ├── scripts/                    # Cross-platform uv Python runner (scad_cli.py) & PS shims
+│       └── slicer/                     # Reference slicer profiles (ender3_s1_pro_pla.ini)
+├── tests/                              # Unit tests for scad_cli.py (render, export, validate, slice)
 ├── media/
-├── samples/              # Tracked reference models & visual previews
-└── models/               # Local runtime directory for generated outputs (.gitignore)
+├── samples/                            # Tracked reference models, presets & visual previews
+├── models/                             # Local runtime directory for generated outputs (.gitignore)
+├── pyproject.toml
+└── uv.lock
 ```
 
 ---
 
-## Use Cases
-
-**Ideal for:**
-- Parametric electronics enclosures, housings, and mounting brackets
-- Mechanical parts with specified tolerances, snap fits, and clearances
-- Automated end-to-end 3D model generation pipelines
-
-**Not intended for:**
-- Sculpted or organic 3D shapes (sculpting mesh modeling)
-- High-polygon mesh repair or topology retopology
-
----
-
-## Tested Environment
+## 🛠️ Tested Environment
 
 - **OS**: Windows 11, Linux, macOS
-- **IDE**: Google Antigravity IDE V2.1.1+
-- **Shell**: PowerShell 7+ or Bash
+- **IDE / Agents**: Google Antigravity IDE V2.1.1+, VS Code + GitHub Copilot
+- **Runtime / Shell**: Python 3.12+ (via `uv`), PowerShell 5.1/7+ or Bash
 - **CAD**: OpenSCAD 2021.01+
-- **Slicers (Optional)**: PrusaSlicer CLI, OrcaSlicer CLI
+- **Slicers (Optional)**: PrusaSlicer 2.9.x CLI (reference profile: Creality Ender-3 S1 Pro · PLA), OrcaSlicer CLI
 
 ---
 
-## Related Links
+## 🔗 Related Links
 
 - [OpenSCAD Official Website](https://openscad.org)
 - [BOSL2 Library Documentation](https://github.com/BelfrySCAD/BOSL2)
@@ -192,6 +222,6 @@ openSCADSkill/
 
 ---
 
-## License
+## 📜 License
 
 [MIT License](LICENSE)
