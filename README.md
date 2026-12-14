@@ -157,6 +157,7 @@ uv run python -m unittest discover -s tests -v
 This repository includes tracked reference models in [`samples/`](samples/):
 
 - 🎲 **[Hexagon Dice Tray](samples/hexagon-dice-tray/gemini)** — Regular hexagonal tray with 105° flared walls, 5 mm anti-catch fillet, 3 mm cardboard floor pocket, `Ender3_S1_Pro_185mm` parameterSet & MakerWorld/Printables listing
+- 🔩 **[Fasteners & Magnets Fit-Test Kit](samples/fasteners-magnets-fit-kit/gemini)** — 3-plate calibration kit covering M2.5–M6 SHCS, countersinks, hex nut traps, heat-set inserts, disc/bar neodymium magnets & `+0.05`–`+0.35 mm` tolerance strip (`DFM 100/100`, `0.0°` overhangs, interactive 3D viewer & standalone STLs)
 - ⚙️ **[Mechanics Bearing & Washer Fit-Test Kit](samples/mechanics-bearing-fit-kit/gemini)** — 3-plate calibration kit covering 8 ISO ball bearings (`693ZZ`–`608ZZ`), `+0.1`–`+0.4 mm` press-fit tolerance strip, DIN 125 `M3`–`M8` washer counterbores & axle posts (`DFM 100/100`, `0.0°` overhangs, interactive 3D viewer & standalone STLs)
 - ⚡ **[Shelly & WAGO Holders Kit](samples/shelly-wago-holders/gemini)** — 10 ready-to-print snap-in holders for Shelly 1 Gen3, Shelly Plus 1 Mini, WAGO 221-41x/2411 & WAGO 2273-20x (`DFM 100/100`, interactive 3D viewer & standalone STLs)
 - 🔽 **[Sorting Tray Corner Funnel](samples/sorting-tray-corner-funnel/gemini)** — Single-piece parts tray with integrated corner pouring spout, stacking step & Customizer presets
@@ -189,7 +190,7 @@ openSCADSkill/
 ├── ai/
 │   └── shared/
 │       ├── instructions/               # Shared workflow rules & hardware/tolerance libraries
-│       ├── scad/lib/                   # Reusable OpenSCAD modules (boards, connectors, fasteners, mechanics, shelly, wago)
+│       ├── scad/lib/                   # Reusable OpenSCAD modules (boards, connectors, fasteners, magnets, mechanics, shelly, wago)
 │       ├── scripts/                    # Cross-platform uv CLI (scad_cli.py), STL metrology/viewer (stl_metrology.py) & MCP wrapper (scad_mcp.py)
 │       └── slicer/                     # Reference slicer profiles (ender3_s1_pro_pla.ini)
 ├── tests/                              # Unit tests (test_scad_cli.py, test_stl_metrology.py)

@@ -1,0 +1,59 @@
+{
+  "project": "fasteners-magnets-fit-kit",
+  "agent": "openscad-designer (Gemini)",
+  "date": "2026-12-14",
+  "library_dependencies": [
+    "ai/shared/scad/lib/fasteners.scad",
+    "ai/shared/scad/lib/magnets.scad"
+  ],
+  "iterations": [
+    {
+      "iteration": 1,
+      "status": "revised",
+      "notes": "Initial 3-plate kit compiled cleanly with --hardwarnings. Visual inspection of iso/side views revealed 10.0 mm fastener_plate_h was too shallow for full M5x9.5 and M6x12.7 Ruthex heat-set brass inserts."
+    },
+    {
+      "iteration": 2,
+      "status": "approved",
+      "notes": "Increased fastener_plate_h to 15.0 mm so all 5 heat-set inserts (M2.5 through M6x12.7) sit 100% flush with >= 1.8 mm solid bottom floor. Verified all 5 views (iso, side, top, bottom, print_bed)."
+    }
+  ],
+  "verification": {
+    "openscad_hardwarnings": true,
+    "metrology": {
+      "dfm_score": 100,
+      "watertight": true,
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "triangle_count": 41844,
+      "bounding_box_mm": [162.0, 160.0, 15.0],
+      "min_z_mm": 0.0,
+      "bed_contact_mm2": 17571.24,
+      "bed_contact_pct": 67.8,
+      "max_overhang_deg": 0.0,
+      "severe_overhang_mm2": 0.0,
+      "parts_count": 3,
+      "min_inter_part_gap_mm": 14.0,
+      "fits_bed": true
+    },
+    "slicer": {
+      "engine": "PrusaSlicer 2.9.6",
+      "profile": "ai/shared/slicer/ender3_s1_pro_pla.ini",
+      "printer_bed_mm": [220.0, 220.0, 270.0],
+      "manifold": true,
+      "fits_bed": true,
+      "support_required": false,
+      "estimated_printing_time": "8h 4m 26s",
+      "filament_used_g": 87.92,
+      "filament_used_cm3": 70.9,
+      "filament_used_mm": 29477.93
+    },
+    "interactive_viewer": "previews/fasteners-magnets-fit-kit_view.html",
+    "standalone_stls": [
+      "stl/fastener_plate.stl",
+      "stl/magnet_bar.stl",
+      "stl/magnet_tol_strip_6x3.stl",
+      "stl/magnet_tol_strip_10x3.stl"
+    ]
+  }
+}

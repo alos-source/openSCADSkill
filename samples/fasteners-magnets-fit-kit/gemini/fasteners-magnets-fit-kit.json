@@ -1,0 +1,29 @@
+{
+    "parameterSets": {
+        "Full_Kit_Print_Bed": {
+            "bar_magnet_clearance": "0.25",
+            "cal_magnet": "6x3",
+            "magnet_clearance": "0.2",
+            "nut_clearance": "0.3",
+            "part": "print_bed"
+        },
+        "Fastener_Plate_M25_M6": {
+            "nut_clearance": "0.3",
+            "part": "fastener_plate"
+        },
+        "Magnet_Bar_Disc_And_Bar": {
+            "bar_magnet_clearance": "0.25",
+            "magnet_clearance": "0.2",
+            "part": "magnet_bar"
+        },
+        "Magnet_Tolerance_6x3": {
+            "cal_magnet": "6x3",
+            "part": "magnet_tol_strip"
+        },
+        "Magnet_Tolerance_10x3": {
+            "cal_magnet": "10x3",
+            "part": "magnet_tol_strip"
+        }
+    },
+    "fileFormatVersion": "1"
+}

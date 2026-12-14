@@ -16,28 +16,26 @@ These values are intended as a starting point for FDM printers. Adjust them base
 
 ---
 
-## 2. Standard Metric Screws & Nuts
+## 2. Standard Metric Screws, Nuts & Heat-Set Inserts (`ai/shared/scad/lib/fasteners.scad`)
 
-Dimensions are in millimeters. All hole diameters already include `+ 0.3 mm` clearance for easy assembly.
+Verified DIN/ISO metric fastener lookup table (`fastener_dims(size)`) for `M2`, `M2.5`, `M3`, `M4`, `M5`, `M6`, `M8` (mm):
 
-### M3 Hardware
-```openscad
-M3_screw_radius          = (3.0 + 0.3) / 2;   // 1.65 mm shaft
-M3_head_radius           = (5.5 + 0.4) / 2;   // 2.95 mm head
-M3_head_height           = 3.0;
-M3_nut_hex_clearance     = 6.0;               // wrench size + clearance
-M3_nut_height            = 2.4;
-M3_heatset_insert_radius = 2.1;               // heat-set insert M3x5x4
-```
+| Size | Clearance / Tap Ø | DIN 912 SHCS Head (Ø × H) | DIN 7991 90° CSK Ø | DIN 934 Hex Nut (AF × H) | Heat-Set Insert (Hole Ø × Depth) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **M2** | `2.3 / 1.7` | `3.8 × 2.0` | `4.2` | `4.0 × 1.6` | `3.2 × 3.5` |
+| **M2.5** | `2.8 / 2.2` | `4.5 × 2.5` | `5.0` | `5.0 × 2.0` | `4.0 × 4.5` |
+| **M3** | `3.3 / 2.7` | `5.5 × 3.0` | `6.2` | `5.5 × 2.4` | `4.2 × 5.5` |
+| **M4** | `4.3 / 3.6` | `7.0 × 4.0` | `8.2` | `7.0 × 3.2` | `5.6 × 8.5` |
+| **M5** | `5.4 / 4.5` | `8.5 × 5.0` | `10.2` | `8.0 × 4.0` | `6.4 × 10.0` |
+| **M6** | `6.4 / 5.5` | `10.0 × 6.0` | `12.2` | `10.0 × 5.0` | `8.0 × 13.2` |
+| **M8** | `8.5 / 7.4` | `13.0 × 8.0` | `16.2` | `13.0 × 6.5` | `9.6 × 13.2` |
 
-### M4 Hardware
-```openscad
-M4_screw_radius      = (4.0 + 0.3) / 2;   // 2.15 mm shaft
-M4_head_radius       = (7.0 + 0.4) / 2;   // 3.70 mm head
-M4_head_height       = 4.0;
-M4_nut_hex_clearance = 7.8;
-M4_nut_height        = 3.2;
-```
+- **Modules**: `screw_hole(size, depth, head="none"|"socket"|"countersink", fit="clearance"|"tap")`, `teardrop_hole(d, length, axis="Y")`, `hex_nut_trap(size, clearance=0.30, side_slot=false)`, `heatset_insert_hole(size)`, `heatset_insert_boss(size)`, `keyhole_slot(screw_d, head_d, ...)`, `screw_mockup()`, `hex_nut_mockup()`, `heatset_insert_mockup()` *(plus legacy `pcb_standoff()`, `heatset_boss()`, `screw_hole_m3()`)*.
+
+### Neodymium Magnets (`ai/shared/scad/lib/magnets.scad`)
+- **Standard Disc Magnets** (`magnet_disc_dims(type)`): `"5x2"`, `"6x2"`, `"6x3"`, `"8x2"`, `"8x3"`, `"10x2"`, `"10x3"`, `"12x3"`, `"15x3"`, `"20x3"` *(or pass custom `d=..., h=...`)*.
+- **Standard Bar Magnets** (`magnet_bar_dims(type)`): `"10x5x2"`, `"20x5x2"`, `"20x10x2"`, `"20x10x3"`, `"30x10x3"`.
+- **Modules**: `magnet_disc_mockup()`, `magnet_disc_pocket(clearance=0.20, lead_in=0.35, push_hole_d=0, captive=false)` *(set `captive=true` for pause-at-layer sealed pockets)*, `magnet_disc_boss()`, `magnet_bar_mockup()`, `magnet_bar_pocket(corner_relief_r=0.45)` *(includes dogbone corner relief so square bars never bind)*.
 
 ---
 
@@ -141,7 +139,8 @@ The SCAD libraries under `ai/shared/scad/lib/` are automatically injected into `
 
 - `boards.scad` (RPi 4, WEMOS D1 Mini, ESP32)
 - `connectors.scad` (USB-C, Micro-USB, HDMI, RJ45)
-- `fasteners.scad` (standoffs, heat-set insert bosses)
+- `fasteners.scad` (M2–M8 screws, DIN 912/7991 heads, DIN 934 hex nut traps, heat-set inserts, teardrops, keyholes & PCB standoffs)
+- `magnets.scad` (neodymium disc `5×2`–`20×3` & bar `10×5×2`–`30×10×3` press-fit/captive pockets, bosses & mockups)
 - `mechanics.scad` (ISO ball bearings `693ZZ`–`608ZZ` & DIN 125 / DIN 9021 washers: mockups, press-fit pockets, housings, axle posts & recesses)
 - `shelly.scad` (Shelly 1 Gen3, Shelly Plus 1 Mini / 1 Mini Gen3 mockups, cutouts & holders)
 - `wago.scad` (WAGO 221-41x, 221-2411 inline, 2273-20x mockups, cutouts & holders)
