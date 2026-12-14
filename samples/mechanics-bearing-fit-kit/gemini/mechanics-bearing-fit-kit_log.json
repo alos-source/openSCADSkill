@@ -1,0 +1,58 @@
+{
+  "project": "mechanics-bearing-fit-kit",
+  "agent": "openscad-designer (Gemini)",
+  "date": "2026-12-14",
+  "library_dependencies": [
+    "ai/shared/scad/lib/mechanics.scad"
+  ],
+  "iterations": [
+    {
+      "iteration": 1,
+      "status": "revised",
+      "notes": "Initial 3-plate kit (bearing_bar, tolerance_strip, washer_plate) compiled with --hardwarnings and zero warnings. Visual inspection showed '627ZZ' rotated 90 deg on tolerance_strip read inverted from the front-right ISO view."
+    },
+    {
+      "iteration": 2,
+      "status": "approved",
+      "notes": "Replaced rotated tolerance_strip title with horizontal '627ZZ' + 'FIT' badge aligned with '+0.1..+0.4' labels. Verified all 5 views (iso, side, top, bottom, print_bed), flat Z=0 contact, outer-race air gap on axle posts, and through-bore punchouts."
+    }
+  ],
+  "verification": {
+    "openscad_hardwarnings": true,
+    "metrology": {
+      "dfm_score": 100,
+      "watertight": true,
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "triangle_count": 50784,
+      "bounding_box_mm": [163.6, 158.0, 12.7],
+      "min_z_mm": 0.0,
+      "bed_contact_mm2": 17046.74,
+      "bed_contact_pct": 65.9,
+      "max_overhang_deg": 0.0,
+      "severe_overhang_mm2": 0.0,
+      "parts_count": 3,
+      "min_inter_part_gap_mm": 14.0,
+      "fits_bed": true
+    },
+    "slicer": {
+      "engine": "PrusaSlicer 2.9.6",
+      "profile": "ai/shared/slicer/ender3_s1_pro_pla.ini",
+      "printer_bed_mm": [220.0, 220.0, 270.0],
+      "manifold": true,
+      "fits_bed": true,
+      "support_required": false,
+      "estimated_printing_time": "6h 11m 31s",
+      "filament_used_g": 68.27,
+      "filament_used_cm3": 55.06,
+      "filament_used_mm": 22890.53
+    },
+    "interactive_viewer": "previews/mechanics-bearing-fit-kit_view.html",
+    "standalone_stls": [
+      "stl/bearing_bar.stl",
+      "stl/tolerance_strip_627zz.stl",
+      "stl/tolerance_strip_608zz.stl",
+      "stl/washer_plate.stl"
+    ]
+  }
+}

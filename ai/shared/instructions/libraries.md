@@ -76,6 +76,27 @@ nema17_center_pilot_radius = 11.0;           // pilot diameter 22 mm
 nema17_shaft_radius        = 2.5;            // 5 mm shaft
 ```
 
+### Ball Bearings & Washers (`ai/shared/scad/lib/mechanics.scad`)
+
+Verified **ISO 15 / DIN 625** deep-groove ball bearings (`[ID, OD, Width]` mm, centered on `X=0, Y=0`, resting flat on `Z=0`):
+
+| Bearing | ID × OD × Width | Shoulder Bore (`bearing_shoulder_bore_d`) | Inner Collar (`bearing_inner_collar_d`) |
+| :--- | :--- | :--- | :--- |
+| **693ZZ** | `3 × 8 × 4 mm` | `6.2 mm` | `4.6 mm` |
+| **623ZZ** | `3 × 10 × 4 mm` | `7.5 mm` | `5.2 mm` |
+| **685ZZ** | `5 × 11 × 5 mm` | `8.8 mm` | `6.9 mm` |
+| **624ZZ** | `4 × 13 × 5 mm` | `9.8 mm` | `6.9 mm` |
+| **687ZZ** | `7 × 14 × 5 mm` | `11.5 mm` | `9.2 mm` |
+| **625ZZ** | `5 × 16 × 5 mm` | `12.4 mm` | `8.5 mm` |
+| **627ZZ** | `7 × 22 × 7 mm` | `18.4 mm` | `10.2 mm` |
+| **608ZZ** | `8 × 22 × 7 mm` | `18.4 mm` | `11.2 mm` |
+
+- **Bearing Modules**: `bearing_dims(type)`, `bearing_id/od/width(type)`, `bearing_mockup(type)`, `bearing_pocket(type, clearance=0.20, lead_in=0.4, through_bore=true)`, `bearing_housing(type, wall=3.0, shoulder_h=1.6)`, `bearing_axle_post(type, base_collar_h=1.0, shaft_clearance=0.15, center_screw_d=0)`.
+- **Washer Standards (`washer_dims(size, standard)`)**:
+  - **DIN 125 / ISO 7089**: `M2` (`2.2×5×0.3`), `M2.5` (`2.7×6×0.5`), `M3` (`3.2×7×0.5`), `M4` (`4.3×9×0.8`), `M5` (`5.3×10×1.0`), `M6` (`6.4×12×1.6`), `M8` (`8.4×16×1.6`).
+  - **DIN 9021 (Fender)**: `M3` (`3.2×9×0.8`), `M4` (`4.3×12×1.0`), `M5` (`5.3×15×1.2`), `M6` (`6.4×18×1.6`), `M8` (`8.4×24×2.0`).
+- **Washer Modules**: `washer_mockup(size, standard)`, `washer_recess(size, standard, clearance=0.4, through_hole=false, annular=false)` *(use `annular=true` around central shafts)*, `printable_washer(size, standard, thickness_override=0)`.
+
 ---
 
 ## 5. Standard Connectors & Cutouts
@@ -121,8 +142,22 @@ The SCAD libraries under `ai/shared/scad/lib/` are automatically injected into `
 - `boards.scad` (RPi 4, WEMOS D1 Mini, ESP32)
 - `connectors.scad` (USB-C, Micro-USB, HDMI, RJ45)
 - `fasteners.scad` (standoffs, heat-set insert bosses)
+- `mechanics.scad` (ISO ball bearings `693ZZ`–`608ZZ` & DIN 125 / DIN 9021 washers: mockups, press-fit pockets, housings, axle posts & recesses)
 - `shelly.scad` (Shelly 1 Gen3, Shelly Plus 1 Mini / 1 Mini Gen3 mockups, cutouts & holders)
 - `wago.scad` (WAGO 221-41x, 221-2411 inline, 2273-20x mockups, cutouts & holders)
+
+### Example: Bearing Housing & Flush Washer Recess
+```openscad
+use <mechanics.scad>
+
+// Standalone 627ZZ boss + printable axle post with inner-race spacer collar
+bearing_housing("627ZZ", wall=3.0, shoulder_h=2.0, clearance=0.20);
+translate([36, 0, 0]) bearing_axle_post("627ZZ", base_collar_h=1.2, shaft_clearance=0.15);
+
+// Optional debug mockups (comment out for STL export)
+#translate([0, 0, 2.0]) bearing_mockup("627ZZ");
+#translate([36, 0, 1.2]) bearing_mockup("627ZZ");
+```
 
 ### Example: Shelly 1 Gen3 + WAGO 221-413 Junction Organizer
 ```openscad

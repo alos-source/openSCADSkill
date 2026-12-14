@@ -1,0 +1,29 @@
+{
+    "parameterSets": {
+        "Full_Kit_Print_Bed": {
+            "axle_clearance": "0.15",
+            "bearing_clearance": "0.2",
+            "cal_bearing": "627ZZ",
+            "part": "print_bed",
+            "washer_clearance": "0.4"
+        },
+        "Bearing_Bar": {
+            "bearing_clearance": "0.2",
+            "part": "bearing_bar"
+        },
+        "Tolerance_Strip_627ZZ": {
+            "cal_bearing": "627ZZ",
+            "part": "tolerance_strip"
+        },
+        "Tolerance_Strip_608ZZ": {
+            "cal_bearing": "608ZZ",
+            "part": "tolerance_strip"
+        },
+        "Washer_Axle_Plate": {
+            "axle_clearance": "0.15",
+            "part": "washer_plate",
+            "washer_clearance": "0.4"
+        }
+    },
+    "fileFormatVersion": "1"
+}
