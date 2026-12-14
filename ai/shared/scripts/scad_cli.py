@@ -405,7 +405,11 @@ def _resolve_param_set(
     param_file_arg: str | None,
     param_set_arg: str | None,
 ) -> tuple[Path | None, str | None]:
-    """Resolve optional OpenSCAD Customizer parameterSet file (-p) and preset (-P)."""
+    """Resolve optional OpenSCAD Customizer parameterSet file (-p) and preset (-P).
+
+    Validates that the requested preset exists in `parameterSets` because OpenSCAD
+    silently ignores unknown `-P` names and falls back to default values.
+    """
     param_file: Path | None = None
     if param_file_arg:
         param_file = Path(param_file_arg).resolve()
@@ -418,6 +422,18 @@ def _resolve_param_set(
                 f"Preset '{param_set_arg}' requested, but no companion JSON file found: {candidate}"
             )
         param_file = candidate
+
+    if param_file and param_set_arg:
+        try:
+            data = json.loads(param_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ScadRunnerError(f"Failed to parse parameter file {param_file}: {exc}") from exc
+        param_sets = data.get("parameterSets") if isinstance(data, dict) else None
+        if not isinstance(param_sets, dict) or param_set_arg not in param_sets:
+            available = ", ".join(sorted(param_sets.keys())) if isinstance(param_sets, dict) else "none"
+            raise ScadRunnerError(
+                f"Preset '{param_set_arg}' not found in {param_file.name}. Available presets: {available}"
+            )
     return param_file, param_set_arg
 
 
@@ -448,7 +464,7 @@ def run_render(args: argparse.Namespace) -> dict[str, object]:
     generated: list[Path] = []
     warnings: list[str] = []
 
-    if args.multiview:
+    if args.multiview or args.views:
         preview_dir.mkdir(parents=True, exist_ok=True)
         presets = resolve_views(args.views)
         for preset in presets:

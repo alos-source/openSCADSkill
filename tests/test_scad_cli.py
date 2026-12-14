@@ -181,6 +181,20 @@ class TestSubcommands(unittest.TestCase):
             self.assertTrue((Path(tmp) / "previews" / "model_preview_iso.png").is_file())
             self.assertTrue((Path(tmp) / "history" / "iter_2" / "model_preview_iso.png").is_file())
 
+            # Passing --views without --multiview must honor requested views and reject invalid names
+            with (
+                mock.patch("scad_cli.find_openscad", return_value=Path("openscad")),
+                mock.patch("scad_cli.subprocess.run", side_effect=fake_run),
+            ):
+                code_v, payload_v = self._run_cli(["render", str(scad), "--views", "top,side", "--json"])
+                code_bad, payload_bad = self._run_cli(["render", str(scad), "--views", "bogus", "--json"])
+
+            self.assertEqual(code_v, 0)
+            self.assertEqual(len(payload_v["outputs"]), 2)  # type: ignore[arg-type]
+            self.assertEqual(code_bad, 1)
+            self.assertEqual(payload_bad["status"], "error")
+            self.assertIn("Unknown view 'bogus'", str(payload_bad["error"]))
+
     def test_export_auto_selects_print_bed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             scad = Path(tmp) / "model.scad"
@@ -227,6 +241,13 @@ class TestSubcommands(unittest.TestCase):
             self.assertIn(str(param_json.resolve()), recorded[0])
             self.assertIn("-P", recorded[0])
             self.assertIn("Ender3", recorded[0])
+
+            # Unknown preset must fail fast instead of letting OpenSCAD silently use defaults
+            code_bad, bad_payload = self._run_cli(["export", str(scad), "-P", "TypoPreset", "--json"])
+            self.assertEqual(code_bad, 1)
+            self.assertEqual(bad_payload["status"], "error")
+            self.assertIn("TypoPreset", str(bad_payload["error"]))
+            self.assertIn("Ender3", str(bad_payload["error"]))
 
     def test_validate_writes_checklist_and_rejects_empty_stl(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

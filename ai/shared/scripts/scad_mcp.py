@@ -14,9 +14,13 @@ Run with (PEP 723 auto-provisions `mcp` without adding core project dependencies
 from __future__ import annotations
 
 import argparse
+import contextlib
+import inspect
 import sys
 from pathlib import Path
 from typing import Any
+
+SERVER_VERSION = "0.2.0"
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
@@ -26,10 +30,15 @@ import scad_cli  # noqa: E402
 
 
 def _call_cli(func: Any, **kwargs: Any) -> dict[str, object]:
-    """Invoke a scad_cli `run_*` handler with json=True and structured error capture."""
+    """Invoke a scad_cli `run_*` handler with json=True and structured error capture.
+
+    Redirects stdout to stderr during execution so stray prints never corrupt
+    the MCP JSON-RPC stdio stream.
+    """
     args = argparse.Namespace(json=True, **kwargs)
     try:
-        return func(args)
+        with contextlib.redirect_stdout(sys.stderr):
+            return func(args)
     except scad_cli.ScadRunnerError as exc:
         return {"status": "error", "error": str(exc)}
 
@@ -191,23 +200,37 @@ TOOL_REGISTRY: tuple[tuple[str, Any], ...] = (
 )
 
 
-def create_server() -> Any:
-    """Create and configure the FastMCP server exposing all scad_cli tools."""
+def _load_server_class() -> Any:
+    """Import MCPServer (mcp 2.x) with fallback to FastMCP (mcp 1.x)."""
     try:
-        from mcp.server.fastmcp import FastMCP
-    except ImportError as exc:
-        raise RuntimeError(
-            "The optional `mcp` package is required to run scad_mcp.py. "
-            "Launch with: uv run --script ai/shared/scripts/scad_mcp.py"
-        ) from exc
+        from mcp.server.mcpserver import MCPServer
 
-    server = FastMCP(
-        name="openscad-skill",
-        instructions=(
+        return MCPServer
+    except ImportError:
+        try:
+            from mcp.server.fastmcp import FastMCP
+
+            return FastMCP
+        except ImportError as exc:
+            raise RuntimeError(
+                "The optional `mcp` package is required to run scad_mcp.py. "
+                "Launch with: uv run --script ai/shared/scripts/scad_mcp.py"
+            ) from exc
+
+
+def create_server() -> Any:
+    """Create and configure the MCP server exposing all scad_cli tools."""
+    server_cls = _load_server_class()
+    kwargs: dict[str, Any] = {
+        "name": "openscad-skill",
+        "instructions": (
             "Local OpenSCAD CAD, STL metrology/DFM scoring, interactive 3D HTML viewer, "
             "and PrusaSlicer CLI estimation tools backed by ai/shared/scripts/scad_cli.py."
         ),
-    )
+    }
+    if "version" in inspect.signature(server_cls.__init__).parameters:
+        kwargs["version"] = SERVER_VERSION
+    server = server_cls(**kwargs)
     for tool_name, handler in TOOL_REGISTRY:
         server.tool(name=tool_name)(handler)
     return server

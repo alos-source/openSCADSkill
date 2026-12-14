@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import base64
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -174,6 +176,27 @@ class TestCliInspectViewAndMcp(unittest.TestCase):
             self.assertIn("DFM Score: 100 / 100", html_text)
             self.assertIn("slice-slider", html_text)
             self.assertIn("STLLoader", html_text)
+            match = re.search(r'const\s+STL_B64\s*=\s*"([A-Za-z0-9+/=]+)"', html_text)
+            self.assertIsNotNone(match)
+            assert match is not None
+            self.assertEqual(base64.b64decode(match.group(1)), stl.read_bytes())
+
+            # Corrupt/truncated STL must return clean JSON error on inspect & view
+            corrupt = Path(tmp) / "truncated.stl"
+            corrupt.write_bytes(b"\x00" * 80 + (5).to_bytes(4, "little") + b"\x00" * 20)
+            code_c1, err_c1 = self._run_cli(["inspect", str(corrupt), "--json"])
+            code_c2, err_c2 = self._run_cli(["view", str(corrupt), "--json"])
+            self.assertEqual(code_c1, 1)
+            self.assertEqual(err_c1["status"], "error")
+            self.assertEqual(code_c2, 1)
+            self.assertEqual(err_c2["status"], "error")
+
+            # XSS / special characters in viewer title must be HTML-escaped
+            xss_html = Path(tmp) / "xss.html"
+            stl_metrology.generate_viewer_html(
+                stl, xss_html, title='Part <script>alert("x")</script> & "A"'
+            )
+            self.assertNotIn('<script>alert("x")</script>', xss_html.read_text(encoding="utf-8"))
 
     def test_mcp_tool_wrappers_and_registry(self) -> None:
         names = {name for name, _ in scad_mcp.TOOL_REGISTRY}
@@ -207,8 +230,47 @@ class TestCliInspectViewAndMcp(unittest.TestCase):
             self.assertEqual(viewed["status"], "ok")
             self.assertTrue(Path(str(viewed["output"])).is_file())
 
-    def test_mcp_create_server_registers_all_tools_with_mock_fastmcp(self) -> None:
-        registered: list[str] = []
+        # Verify _call_cli redirects any stray stdout prints to stderr (stdio protocol safety)
+        def noisy_handler(_args: object) -> dict[str, object]:
+            print("stray diagnostic line")
+            return {"status": "ok"}
+
+        out_buf, err_buf = io.StringIO(), io.StringIO()
+        with redirect_stdout(out_buf), redirect_stderr(err_buf):
+            res = scad_mcp._call_cli(noisy_handler)
+        self.assertEqual(res["status"], "ok")
+        self.assertEqual(out_buf.getvalue(), "")
+        self.assertIn("stray diagnostic line", err_buf.getvalue())
+
+    def test_mcp_create_server_registers_all_tools_v2_and_v1_fallback(self) -> None:
+        registered_v2: list[str] = []
+
+        class FakeMCPServer:
+            def __init__(
+                self, name: str, instructions: str = "", version: str = ""
+            ) -> None:
+                self.name = name
+                self.instructions = instructions
+                self.version = version
+
+            def tool(self, name: str):  # type: ignore[no-untyped-def]
+                def decorator(fn):  # type: ignore[no-untyped-def]
+                    registered_v2.append(name)
+                    return fn
+
+                return decorator
+
+        fake_v2 = mock.MagicMock()
+        fake_v2.MCPServer = FakeMCPServer
+        with mock.patch.dict(sys.modules, {"mcp.server.mcpserver": fake_v2}):
+            server_v2 = scad_mcp.create_server()
+
+        self.assertEqual(server_v2.name, "openscad-skill")
+        self.assertEqual(server_v2.version, scad_mcp.SERVER_VERSION)
+        self.assertEqual(len(registered_v2), 7)
+
+        # Fallback to mcp 1.x FastMCP when mcp.server.mcpserver is unavailable
+        registered_v1: list[str] = []
 
         class FakeFastMCP:
             def __init__(self, name: str, instructions: str = "") -> None:
@@ -217,18 +279,21 @@ class TestCliInspectViewAndMcp(unittest.TestCase):
 
             def tool(self, name: str):  # type: ignore[no-untyped-def]
                 def decorator(fn):  # type: ignore[no-untyped-def]
-                    registered.append(name)
+                    registered_v1.append(name)
                     return fn
 
                 return decorator
 
-        fake_mod = mock.MagicMock()
-        fake_mod.FastMCP = FakeFastMCP
-        with mock.patch.dict(sys.modules, {"mcp.server.fastmcp": fake_mod}):
-            server = scad_mcp.create_server()
+        fake_v1 = mock.MagicMock()
+        fake_v1.FastMCP = FakeFastMCP
+        with mock.patch.dict(
+            sys.modules,
+            {"mcp.server.mcpserver": None, "mcp.server.fastmcp": fake_v1},
+        ):
+            server_v1 = scad_mcp.create_server()
 
-        self.assertEqual(server.name, "openscad-skill")
-        self.assertEqual(len(registered), 7)
+        self.assertEqual(server_v1.name, "openscad-skill")
+        self.assertEqual(len(registered_v1), 7)
 
 
 if __name__ == "__main__":
