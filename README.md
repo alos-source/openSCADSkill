@@ -107,10 +107,19 @@ uv run python ai/shared/scripts/scad_cli.py render models/<slug>/<agent>/<slug>.
 uv run python ai/shared/scripts/scad_cli.py validate models/<slug>/<agent>/<slug>.scad
 uv run python ai/shared/scripts/scad_cli.py export models/<slug>/<agent>/<slug>.scad [-P <preset_name>]
 
+# Programmatic STL metrology & 0-100 DFM score (watertightness, bed contact, overhangs, part gaps)
+uv run python ai/shared/scripts/scad_cli.py inspect models/<slug>/<agent>/<slug>.stl --json
+
+# Generate self-contained Three.js interactive browser viewer (orbit, wireframe, Z cross-section slider)
+uv run python ai/shared/scripts/scad_cli.py view models/<slug>/<agent>/<slug>.stl [--open]
+
 # Estimate print time, filament weight/cost, supports & bed fit (default: Ender-3 S1 Pro · PLA)
 uv run python ai/shared/scripts/scad_cli.py slice models/<slug>/<agent>/<slug>.stl --check-supports --json
 
-# Run CLI unit tests
+# Optional: run as a local MCP server (PEP 723 auto-provisions `mcp` for Claude Code, Cursor, Codex, Windsurf)
+uv run --script ai/shared/scripts/scad_mcp.py
+
+# Run CLI, metrology, viewer & MCP unit tests
 uv run python -m unittest discover -s tests -v
 ```
 
@@ -179,9 +188,10 @@ openSCADSkill/
 │   └── shared/
 │       ├── instructions/               # Shared workflow rules & hardware/tolerance libraries
 │       ├── scad/lib/                   # Reusable OpenSCAD modules (boards, connectors, fasteners)
-│       ├── scripts/                    # Cross-platform uv Python runner (scad_cli.py) & PS shims
+│       ├── scripts/                    # Cross-platform uv CLI (scad_cli.py), STL metrology/viewer (stl_metrology.py) & MCP wrapper (scad_mcp.py)
 │       └── slicer/                     # Reference slicer profiles (ender3_s1_pro_pla.ini)
-├── tests/                              # Unit tests for scad_cli.py (render, export, validate, slice)
+├── tests/                              # Unit tests (test_scad_cli.py, test_stl_metrology.py)
+├── .mcp.json                           # Local MCP server manifest (uv run --script ai/shared/scripts/scad_mcp.py)
 ├── media/
 ├── samples/                            # Tracked reference models, presets & visual previews
 ├── models/                             # Local runtime directory for generated outputs (.gitignore)

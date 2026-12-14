@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "openscad-skill": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--script",
+        "ai/shared/scripts/scad_mcp.py"
+      ]
+    }
+  }
+}

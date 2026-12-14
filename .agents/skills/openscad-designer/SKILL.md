@@ -58,7 +58,8 @@ When the user requests a 3D model:
              │   ├── <slug>_preview_top.png
              │   ├── <slug>_preview_bottom.png
              │   ├── <slug>_preview_print_bed.png
-             │   └── <slug>_preview_debug.png
+             │   ├── <slug>_preview_debug.png
+             │   └── <slug>_view.html         ← interactive 3D browser preview (orbit + Z cross-section)
              └── history/
                  └── iter_<N>/
      ```
@@ -115,9 +116,11 @@ When the user requests a 3D model:
      uv run python ai/shared/scripts/scad_cli.py export models/<slug>/<agent>/<slug>.scad
      ```
 
-7. **Post-Export Verification Loop & Optional Printer-Fit (`scad_cli.py slice`)**:
-   - Execute headless slicing via `scad_cli.py slice` (uses `ai/shared/slicer/ender3_s1_pro_pla.ini` by default for realistic Creality Ender-3 S1 Pro PLA print time, filament weight/cost, `220 × 220 × 270 mm` bed-fit check, and support verification; automatically cleans up temporary `.gcode`):
+7. **Post-Export Verification Loop, STL Metrology & Optional Printer-Fit (`inspect`, `slice`, `view`)**:
+   - Run zero-dependency STL metrology & DFM scoring (verifies watertightness, `Z = 0` bed contact area %, overhang angle breakdown, multi-part clearance gaps, and optional `--expect-x/--expect-y/--expect-z` spec assertions), generate the interactive browser 3D viewer (`previews/<slug>_view.html`), and execute headless PrusaSlicer estimation (`ai/shared/slicer/ender3_s1_pro_pla.ini` by default):
      ```bash
+     uv run python ai/shared/scripts/scad_cli.py inspect models/<slug>/<agent>/<slug>.stl --json
+     uv run python ai/shared/scripts/scad_cli.py view models/<slug>/<agent>/<slug>.stl --json
      uv run python ai/shared/scripts/scad_cli.py slice models/<slug>/<agent>/<slug>.stl --check-supports --json
      ```
    - Pass `--profile <path.ini>` to override the reference printer/filament profile, or `--keep-gcode` to retain the generated G-code.
@@ -137,7 +140,7 @@ When the user requests a 3D model:
 
 8. **Documentation & Logging**:
    - **`<slug>_log.json`**: Record prompt, execution time, iterations, and `"slicer_metrics"` object.
-   - **`README.md`**: Create human-readable GitHub-compatible summary with standard Markdown image tables using **relative paths** (`previews/<slug>_preview_*.png`, `<slug>.scad`, `<slug>.stl` — **never** `file://` URLs or `carousel` blocks), PrusaSlicer print metrics table, and recommended 3D print settings.
+   - **`README.md`**: Create human-readable GitHub-compatible summary with standard Markdown image tables using **relative paths** (`previews/<slug>_preview_*.png`, `<slug>.scad`, `<slug>.stl`, and `previews/<slug>_view.html` labeled `*(open locally in browser)*` — **never** `file://` URLs or `carousel` blocks), DFM metrology & PrusaSlicer print metrics table, and recommended 3D print settings.
 
 9. **Platform Publishing Description (`<slug>_listing.md`) *(Optional)***:
    - Ready-to-paste model description tailored for 3D printing platforms (**MakerWorld**, **Printables**, **Thingiverse**, etc.) with no local `file://` links.

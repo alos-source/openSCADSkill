@@ -12,9 +12,16 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import webbrowser
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import stl_metrology  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SHARED_SCAD_LIB = REPO_ROOT / "ai" / "shared" / "scad" / "lib"
@@ -975,6 +982,118 @@ def run_slice(args: argparse.Namespace) -> dict[str, object]:
     return payload
 
 
+def run_inspect(args: argparse.Namespace) -> dict[str, object]:
+    """Run zero-dependency STL metrology and DFM scoring on an exported STL."""
+    input_file = Path(args.input_file).resolve()
+    if not input_file.is_file():
+        raise ScadRunnerError(f"Input STL file not found: {input_file}")
+
+    profile_path: Path | None = None
+    if args.profile:
+        profile_path = Path(args.profile).resolve()
+        if not profile_path.is_file():
+            raise ScadRunnerError(f"Slicer profile not found: {profile_path}")
+    elif DEFAULT_SLICER_PROFILE.is_file():
+        profile_path = DEFAULT_SLICER_PROFILE
+
+    bed_mm = parse_bed_dimensions_from_ini(profile_path)
+    try:
+        report = stl_metrology.analyze_stl(
+            stl_path=input_file,
+            overhang_threshold_deg=args.overhang_angle,
+            bed_mm=bed_mm,
+            min_part_gap_mm=args.min_part_gap,
+            expected_bbox_mm=(args.expect_x, args.expect_y, args.expect_z),
+            bbox_tolerance_mm=args.tolerance,
+        )
+    except stl_metrology.StlParseError as exc:
+        raise ScadRunnerError(str(exc)) from exc
+
+    payload: dict[str, object] = {
+        "status": "ok" if report["watertight"] and report["spec_passed"] else "warn",
+        "command": "inspect",
+        "profile": str(profile_path) if profile_path else None,
+        **report,
+    }
+
+    if not args.json:
+        bbox = report["bounding_box_mm"]
+        bc = report["bed_contact"]
+        oh = report["overhangs"]
+        parts = report["parts"]
+        print(f"STL Metrology: {input_file.name} | DFM Score: {report['dfm_score']}/100")
+        print(
+            f"Bounding Box: {bbox['x']} x {bbox['y']} x {bbox['z']} mm | "
+            f"Volume: {report['volume_cm3']} cm3 | Facets: {report['triangle_count']}"
+        )
+        print(
+            f"Watertight: {'YES' if report['watertight'] else 'NO'} "
+            f"(boundary={report['boundary_edges']}, non_manifold={report['non_manifold_edges']}) | "
+            f"Parts: {parts['count']}"
+        )
+        print(
+            f"Bed Contact (Z=0): {bc['contact_area_mm2']} mm2 ({bc['contact_ratio_pct']}% of XY footprint) | "
+            f"Fits Bed ({bed_mm[0]:.0f}x{bed_mm[1]:.0f}x{bed_mm[2]:.0f}): {'YES' if report['fits_bed'] else 'NO'}"
+        )
+        print(
+            f"Overhangs (>{oh['threshold_deg']:.0f} deg): {oh['severe_overhang_area_mm2']} mm2 "
+            f"(max {oh['max_angle_deg']} deg, >60 deg: {oh['area_gt_60_deg_mm2']} mm2)"
+        )
+        for finding in report["findings"]:  # type: ignore[union-attr]
+            print(f"  [{finding['severity'].upper()}] {finding['check']}: {finding['message']}")
+
+    return payload
+
+
+def run_view(args: argparse.Namespace) -> dict[str, object]:
+    """Generate a self-contained interactive Three.js HTML viewer for an STL file."""
+    input_file = Path(args.input_file).resolve()
+    if not input_file.is_file():
+        raise ScadRunnerError(f"Input STL file not found: {input_file}")
+
+    profile_path: Path | None = None
+    if args.profile:
+        profile_path = Path(args.profile).resolve()
+        if not profile_path.is_file():
+            raise ScadRunnerError(f"Slicer profile not found: {profile_path}")
+    elif DEFAULT_SLICER_PROFILE.is_file():
+        profile_path = DEFAULT_SLICER_PROFILE
+
+    bed_mm = parse_bed_dimensions_from_ini(profile_path)
+    out_html = (
+        Path(args.output_file).resolve()
+        if args.output_file
+        else input_file.parent / "previews" / f"{input_file.stem}_view.html"
+    )
+
+    try:
+        report = stl_metrology.analyze_stl(stl_path=input_file, bed_mm=bed_mm)
+        stl_metrology.generate_viewer_html(
+            stl_path=input_file,
+            output_html=out_html,
+            title=args.title,
+            metrics=report,
+            bed_mm=bed_mm,
+        )
+    except stl_metrology.StlParseError as exc:
+        raise ScadRunnerError(str(exc)) from exc
+
+    if args.open_browser:
+        webbrowser.open(out_html.as_uri())
+
+    if not args.json:
+        print(f"Interactive 3D viewer written to {out_html} (DFM Score: {report['dfm_score']}/100)")
+
+    return {
+        "status": "ok",
+        "command": "view",
+        "input": str(input_file),
+        "output": str(out_html),
+        "dfm_score": report["dfm_score"],
+        "fits_bed": report["fits_bed"],
+    }
+
+
 def run_doctor(_args: argparse.Namespace) -> dict[str, object]:
     """Inspect local OpenSCAD, library, and slicer availability."""
     openscad_path: str | None = None
@@ -1082,6 +1201,35 @@ def build_parser() -> argparse.ArgumentParser:
     slice_p.add_argument("-o", "--output", dest="output_file", help="Explicit output .gcode path (implies keeping G-code).")
     slice_p.add_argument("--json", action="store_true", help="Print machine-readable JSON output.")
     slice_p.set_defaults(func=run_slice)
+
+    # inspect
+    insp_p = subparsers.add_parser(
+        "inspect",
+        help="Run zero-dependency STL metrology (watertightness, bed contact, overhangs, part gaps, DFM score).",
+    )
+    insp_p.add_argument("input_file", help="Path to input .stl file.")
+    insp_p.add_argument("--profile", help="PrusaSlicer .ini profile for bed-size check (default: Ender-3 S1 Pro).")
+    insp_p.add_argument("--overhang-angle", type=float, default=45.0, help="Overhang angle threshold from vertical (default: 45).")
+    insp_p.add_argument("--min-part-gap", type=float, default=10.0, help="Minimum XY clearance between multi-part shells in mm (default: 10).")
+    insp_p.add_argument("--expect-x", type=float, help="Optional expected X bounding-box size in mm.")
+    insp_p.add_argument("--expect-y", type=float, help="Optional expected Y bounding-box size in mm.")
+    insp_p.add_argument("--expect-z", type=float, help="Optional expected Z bounding-box size in mm.")
+    insp_p.add_argument("--tolerance", type=float, default=0.5, help="Allowed tolerance in mm for --expect-* assertions (default: 0.5).")
+    insp_p.add_argument("--json", action="store_true", help="Print machine-readable JSON output.")
+    insp_p.set_defaults(func=run_inspect)
+
+    # view
+    view_p = subparsers.add_parser(
+        "view",
+        help="Generate a self-contained Three.js interactive 3D HTML viewer (orbit, wireframe, Z cross-section).",
+    )
+    view_p.add_argument("input_file", help="Path to input .stl file.")
+    view_p.add_argument("-o", "--output", dest="output_file", help="Output HTML path (default: previews/<stem>_view.html).")
+    view_p.add_argument("--profile", help="PrusaSlicer .ini profile for bed outline (default: Ender-3 S1 Pro).")
+    view_p.add_argument("--title", help="Custom page title for the viewer HUD.")
+    view_p.add_argument("--open", dest="open_browser", action="store_true", help="Open generated HTML in default browser.")
+    view_p.add_argument("--json", action="store_true", help="Print machine-readable JSON output.")
+    view_p.set_defaults(func=run_view)
 
     # doctor
     doc_p = subparsers.add_parser("doctor", help="Inspect local OpenSCAD, library, and slicer setup.")

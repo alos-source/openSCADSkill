@@ -155,10 +155,12 @@ uv run python ai/shared/scripts/scad_cli.py doctor
 uv run python ai/shared/scripts/scad_cli.py render models/<slug>/<agent>/<slug>.scad --multiview --iteration 1
 uv run python ai/shared/scripts/scad_cli.py validate models/<slug>/<agent>/<slug>.scad
 uv run python ai/shared/scripts/scad_cli.py export models/<slug>/<agent>/<slug>.scad
+uv run python ai/shared/scripts/scad_cli.py inspect models/<slug>/<agent>/<slug>.stl --json
+uv run python ai/shared/scripts/scad_cli.py view models/<slug>/<agent>/<slug>.stl
 uv run python ai/shared/scripts/scad_cli.py slice models/<slug>/<agent>/<slug>.stl --check-supports --json
 ```
 
-*(The `slice` command defaults to the reference Creality Ender-3 S1 Pro + PLA profile in `ai/shared/slicer/ender3_s1_pro_pla.ini` and reports estimated print time, filament weight/volume/cost, manifold status, support paths, and bed fit. Legacy PowerShell scripts `render-scad.ps1`, `validate-model.ps1`, and `export-stl.ps1` delegate to `scad_cli.py`.)*
+*(The zero-dependency `inspect` and `view` subcommands compute STL metrology/DFM scores and generate a self-contained Three.js `previews/<slug>_view.html` with Z cross-section slider. `slice` defaults to the Creality Ender-3 S1 Pro + PLA profile in `ai/shared/slicer/ender3_s1_pro_pla.ini`. All 7 commands are also exposed as MCP tools via `uv run --script ai/shared/scripts/scad_mcp.py` / `.mcp.json`. Legacy PowerShell scripts delegate to `scad_cli.py`.)*
 
 Fallback raw OpenSCAD paths:
 

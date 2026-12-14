@@ -82,6 +82,7 @@ All parameters are customizable via the OpenSCAD Customizer:
 ## 📁 Generated Files
 
 - **Printable STL (Ender-3 S1 Pro 185 mm)**: [model_ender3_s1_pro.stl](model_ender3_s1_pro.stl)
+- **Interactive 3D Viewer** *(open locally in browser)*: [model_ender3_s1_pro_view.html](previews/model_ender3_s1_pro_view.html)
 - **Parameter Sets**: [model.json](model.json)
 - **Platform Listing**: [hexagon-dice-tray_listing.md](hexagon-dice-tray_listing.md)
 - **Source Code**: [model.scad](model.scad)
