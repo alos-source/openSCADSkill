@@ -93,13 +93,51 @@ wall_thickness_heavy = 3.2;  // high stress
 
 ---
 
-## 6. Shared OpenSCAD 3D Library & Housing Workflow
+## 6. Smart-Home Relays (Shelly) & WAGO Connectors
 
-The SCAD libraries under `ai/shared/scad/lib/` include standardized generators for enclosures, PCB mockups, and connector cutouts.
+Verified official datasheet envelopes (Width × Depth × Height, wire entry on `-Y`, flat on `Z = 0`):
 
-- `include <../../ai/shared/scad/lib/boards.scad>` (RPi 4, WEMOS D1 Mini, ESP32)
-- `include <../../ai/shared/scad/lib/connectors.scad>` (USB-C, Micro-USB, HDMI, RJ45)
-- `include <../../ai/shared/scad/lib/fasteners.scad>` (standoffs, heat-set insert bosses)
+### Shelly Smart Relays (`ai/shared/scad/lib/shelly.scad`)
+| Model | Dimensions (W × D × H) | Modules |
+| :--- | :--- | :--- |
+| **Shelly 1 Gen3** *(also Plus 1 / 1PM Gen3)* | `42.0 × 37.0 × 16.0 mm` *(11.5 mm 45° rear chamfers, 6 terminals)* | `shelly_1_gen3_mockup(show_wiring_zone)`, `shelly_1_gen3_cutout()`, `shelly_1_gen3_keepout()`, `shelly_1_gen3_holder(grip_h=11.0)` |
+| **Shelly Plus 1 Mini** *(also 1 Mini Gen3)* | `35.0 × 29.0 × 16.0 mm` *(8.5 mm 45° rear chamfers, 5 terminals)* | `shelly_plus_1_mini_mockup(show_wiring_zone)`, `shelly_plus_1_mini_cutout()`, `shelly_plus_1_mini_keepout()`, `shelly_plus_1_mini_holder(grip_h=11.0)` |
+
+### WAGO Splicing Connectors (`ai/shared/scad/lib/wago.scad`)
+| Series & Part Numbers | Dimensions (W × D × H) | Modules |
+| :--- | :--- | :--- |
+| **WAGO 221-412 / 413 / 415** *(4 mm² lever, 2/3/5-way)* | `13.1 / 18.7 / 29.9 × 18.6 × 8.3 mm` | `wago_221_mockup(ways, levers_open, show_wiring_zone)`, `wago_221_cutout()`, `wago_221_keepout()`, `wago_221_holder()` |
+| **WAGO 221-2411** *(2-way inline lever)* | `8.1 × 35.5 × 8.9 mm` | `wago_221_2411_mockup(levers_open, show_wiring_zone)`, `wago_221_2411_cutout()`, `wago_221_2411_keepout()`, `wago_221_2411_holder()` |
+| **WAGO 2273-202 / 203 / 204 / 205** *(push-wire, 2–5-way)* | `10.0 / 14.0 / 18.0 / 22.0 × 16.7 × 5.8 mm` | `wago_2273_mockup(ways, show_wiring_zone)`, `wago_2273_cutout()`, `wago_2273_keepout()`, `wago_2273_holder()` |
+
+> **Wiring Keep-Out Rule**: Use `*_keepout()` (or `show_wiring_zone=true` on mockups) to reserve `14–18 mm` of clear wire bend-radius depth in front of terminals (both ends on `221-2411`) and optional lever-swing clearance above WAGO 221 levers. Verify `intersection() { my_housing(); shelly_1_gen3_keepout(); }` is empty during design!
+
+---
+
+## 7. Shared OpenSCAD 3D Library & Housing Workflow
+
+The SCAD libraries under `ai/shared/scad/lib/` are automatically injected into `OPENSCADPATH` by `scad_cli.py`, so models can include them directly (e.g. `use <shelly.scad>`):
+
+- `boards.scad` (RPi 4, WEMOS D1 Mini, ESP32)
+- `connectors.scad` (USB-C, Micro-USB, HDMI, RJ45)
+- `fasteners.scad` (standoffs, heat-set insert bosses)
+- `shelly.scad` (Shelly 1 Gen3, Shelly Plus 1 Mini / 1 Mini Gen3 mockups, cutouts & holders)
+- `wago.scad` (WAGO 221-41x, 221-2411 inline, 2273-20x mockups, cutouts & holders)
+
+### Example: Shelly 1 Gen3 + WAGO 221-413 Junction Organizer
+```openscad
+use <shelly.scad>
+use <wago.scad>
+
+// Printable snap-in cradle + dual WAGO 221-413 holders side-by-side on Z=0
+shelly_1_gen3_holder();
+translate([50, 0, 0]) wago_221_holder(ways=3);
+translate([75, 0, 0]) wago_221_holder(ways=3);
+
+// Optional debug mockups (comment out for STL export)
+#translate([2.35, 2.35, 2.0]) shelly_1_gen3_mockup();
+#translate([52.05, 0.25, 1.6]) wago_221_mockup(ways=3);
+```
 
 ### Example: Enclosure with Board Integration
 ```openscad

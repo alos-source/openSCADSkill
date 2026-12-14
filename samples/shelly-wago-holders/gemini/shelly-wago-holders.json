@@ -1,0 +1,47 @@
+{
+    "parameterSets": {
+        "Full_Kit_Print_Bed": {
+            "part": "print_bed",
+            "shelly_clearance": "0.35",
+            "shelly_floor": "2",
+            "shelly_vent_slot": "true",
+            "shelly_wall": "2",
+            "wago_clearance": "0.25",
+            "wago_floor": "1.6",
+            "wago_wall": "1.8"
+        },
+        "Shelly_1_Gen3": {
+            "part": "shelly_1_gen3",
+            "shelly_clearance": "0.35",
+            "shelly_floor": "2",
+            "shelly_vent_slot": "true",
+            "shelly_wall": "2"
+        },
+        "Shelly_Plus_1_Mini": {
+            "part": "shelly_plus_1_mini",
+            "shelly_clearance": "0.35",
+            "shelly_floor": "2",
+            "shelly_vent_slot": "true",
+            "shelly_wall": "2"
+        },
+        "WAGO_221_413_3Way": {
+            "part": "wago_221_413",
+            "wago_clearance": "0.25",
+            "wago_floor": "1.6",
+            "wago_wall": "1.8"
+        },
+        "WAGO_221_415_5Way": {
+            "part": "wago_221_415",
+            "wago_clearance": "0.25",
+            "wago_floor": "1.6",
+            "wago_wall": "1.8"
+        },
+        "WAGO_2273_203_3Way": {
+            "part": "wago_2273_203",
+            "wago_clearance": "0.25",
+            "wago_floor": "1.6",
+            "wago_wall": "1.8"
+        }
+    },
+    "fileFormatVersion": "1"
+}

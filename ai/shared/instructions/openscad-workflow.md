@@ -257,5 +257,5 @@ Agent wrappers (Copilot, Google, or others) should:
 1. Load this file first.
 2. Keep platform-specific instructions minimal.
 3. Reuse shared scripts from ai/shared/scripts when available.
-4. Reference shared OpenSCAD libraries from `ai/shared/scad/lib/` (`boards.scad`, `connectors.scad`, `fasteners.scad`) for board mockups, port cutouts, standoffs, and housing generation.
+4. Reference shared OpenSCAD libraries from `ai/shared/scad/lib/` (`boards.scad`, `connectors.scad`, `fasteners.scad`, `shelly.scad`, `wago.scad`) for board mockups, Shelly/WAGO mounts, port cutouts, standoffs, and housing generation.
 5. Consult `ai/shared/instructions/libraries.md` for standard FDM tolerances, M3/M4 hardware specs, SBC dimensions, and SCAD library usage examples.

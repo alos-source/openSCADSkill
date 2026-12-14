@@ -157,6 +157,7 @@ uv run python -m unittest discover -s tests -v
 This repository includes tracked reference models in [`samples/`](samples/):
 
 - 🎲 **[Hexagon Dice Tray](samples/hexagon-dice-tray/gemini)** — Regular hexagonal tray with 105° flared walls, 5 mm anti-catch fillet, 3 mm cardboard floor pocket, `Ender3_S1_Pro_185mm` parameterSet & MakerWorld/Printables listing
+- ⚡ **[Shelly & WAGO Holders Kit](samples/shelly-wago-holders/gemini)** — 10 ready-to-print snap-in holders for Shelly 1 Gen3, Shelly Plus 1 Mini, WAGO 221-41x/2411 & WAGO 2273-20x (`DFM 100/100`, interactive 3D viewer & standalone STLs)
 - 🔽 **[Sorting Tray Corner Funnel](samples/sorting-tray-corner-funnel/gemini)** — Single-piece parts tray with integrated corner pouring spout, stacking step & Customizer presets
 - 💡 **[Philips Hue Smart Button v2 Base](samples/hue-smart-button-v2-base)** — Wall adapter for German System 55 & 80×80 mm light switch frames with open/internal magnet pocket
 - 📷 **[GoPro Battery Box](samples/gopro-battery-box/gopro12_battery_box.md)** — Compact multi-battery travel case with sliding lid & collision-free microSD finger notches *(includes real print photo)*
@@ -187,7 +188,7 @@ openSCADSkill/
 ├── ai/
 │   └── shared/
 │       ├── instructions/               # Shared workflow rules & hardware/tolerance libraries
-│       ├── scad/lib/                   # Reusable OpenSCAD modules (boards, connectors, fasteners)
+│       ├── scad/lib/                   # Reusable OpenSCAD modules (boards, connectors, fasteners, shelly, wago)
 │       ├── scripts/                    # Cross-platform uv CLI (scad_cli.py), STL metrology/viewer (stl_metrology.py) & MCP wrapper (scad_mcp.py)
 │       └── slicer/                     # Reference slicer profiles (ender3_s1_pro_pla.ini)
 ├── tests/                              # Unit tests (test_scad_cli.py, test_stl_metrology.py)
